@@ -1,0 +1,358 @@
+# CasinoRoulette language file (uk)
+# Full translation
+
+config-version: 1.4.0
+common:
+  time_short: '%hours%г %minutes%хв'
+  back: '&cНазад'
+  awaiting: '&7...'
+  chips: фішки
+  currency_name: монети
+  currency_name_item: предмети
+  bet_size: '&6Ставка: %amount%'
+  bet_lore:
+  - '&7ЛКМ/ПКМ щоб змінити'
+  - '&7Мін: %min% | Макс: %max%'
+  bet_lore_shift:
+  - '&7ЛКМ/ПКМ: +/- крок'
+  - '&7Shift: x10 крок'
+gui:
+  titles:
+    main_menu: 'Казино: Головне меню'
+    exchange: 'Казино: Обмін'
+    buy_chips: 'Казино: Купівля фішок'
+    sell_chips: 'Казино: Продаж фішок'
+    roulette: Рулетка
+    stats: Статистика
+    slots: Ігровий автомат
+    crash: Краш
+    mines: Міни
+    dice: Кості
+    leaderboards: Таблиця лідерів
+    wheel: Колесо фортуни
+    daily: Безкоштовне колесо
+    games: 'Казино: Ігри'
+  main:
+    play_roulette: '&a&lГРАТИ В РУЛЕТКУ'
+    slots: '&c&lСЛОТИ'
+    crash: '&c&lКРАШ'
+    mines: '&b&lМІНИ'
+    dice: '&e&lКОСТІ'
+    games: '&6&lІГРИ'
+    games_lore:
+    - '&7Рулетка, Колесо, Слоти та Crash'
+    - '&7Міни, Кості й безкоштовне колесо'
+    roulette_lore:
+    - '&7Класична рулетка'
+    - '&7Ставки на числа, кольори та дюжини'
+    wheel_lore:
+    - '&7Крутіть колесо за призи'
+    daily_lore:
+    - '&7Безкоштовний спін раз на день'
+    slots_lore:
+    - '&7Класичні слоти'
+    crash_lore:
+    - '&7Заберіть виграш до краху'
+    mines_lore:
+    - '&7Відкривайте безпечні клітинки'
+    - '&7Забирайте виграш у будь-який момент'
+    dice_lore:
+    - '&7Вгадайте більше/менше/точно'
+    stats: '&bСтатистика'
+    exchange: '&eОбмін'
+    wheel: '&6&lКОЛЕСО ФОРТУНИ'
+    daily: '&a&lБЕЗКОШТОВНЕ КОЛЕСО'
+    leaderboards: '&e&lТАБЛИЦЯ ЛІДЕРІВ'
+    profile_name: '&6Профіль'
+    profile_lore:
+    - '&eФішки: &f%chips%'
+    - '&eБаланс: &f%balance%'
+    top_win_name: '&e#%place% &f%player%'
+    top_win_lore:
+    - '&7Виграно на цьому сервері:'
+    - '&a%amount% фішок'
+  exchange:
+    buy_btn: '&a&lКУПИТИ'
+    buy_lore: '&7Обміняти %currency% на фішки'
+    sell_btn: '&c&lПРОДАТИ'
+    sell_lore: '&7Конвертувати фішки в %currency%'
+    commission: '&6Комісія: %fee%%'
+  buy:
+    item_name: '&aКупити %amount%'
+    price: '&7Ціна: %price% %currency%'
+    receive: '&eОтримаєте: %chips% фішок'
+    custom: '&aДовільна сума'
+    custom_lore: '&7Введіть суму в чат'
+  sell:
+    item_name: '&cПродати %amount%'
+    price: '&7Ціна: %price% фішок'
+    receive: '&eОтримаєте: %coins% %currency%'
+    custom: '&cДовільна сума'
+    custom_lore: '&7Введіть суму в чат'
+  roulette:
+    accepting: '&6Прийом ставок...'
+    spinning_in: '&eОбертання через: %time%s'
+    in_progress: '&cОБЕРТАННЯ В ПРОЦЕСІ'
+    bet_placed: '&eСтавка: %amount%'
+    click_to_bet: '&7Клік — ставка %amount%'
+    click_to_bet_no_amt: '&7Клік щоб поставити'
+    red: '&cЧервоне'
+    black: '&8Чорне'
+    doz1: '&a1-ша дюжина'
+    doz2: '&b2-га дюжина'
+    doz3: '&63-тя дюжина'
+    your_chips: '&6Фішки: %amount%'
+    history: '&bІсторія: %history%'
+    hot: '&cГарячі: %numbers%'
+    cold: '&bХолодні: %numbers%'
+  stats:
+    title_item: '&6Статистика'
+    wins: '&eПеремоги: %amount%'
+    losses: '&eПоразки: %amount%'
+    rounds: '&eЗіграно раундів: %amount%'
+    won: '&aВсього виграно: %amount% фішок'
+    lost: '&cВсього програно: %amount% фішок'
+    win_rate: '&bВідсоток перемог: %amount%%'
+    biggest_win: '&6Найбільший виграш: %amount%'
+    biggest_loss: '&cНайбільший програш: %amount%'
+  slots:
+    spin: '&6КРУТИТИ!'
+    spinning: '&cКРУТИТЬСЯ...'
+  crash:
+    place_bet: '&eЗРОБИТИ СТАВКУ'
+    place_bet_lore: '&7Сума: %amount%'
+    multiplier: '&6x%multiplier%'
+    awaiting: '&7Очікування ставки...'
+    crashed: '&cКрах на x%multiplier%'
+    cashout: '&aЗАБРАТИ x%multiplier%'
+    cashout_lore: '&eX: x%multiplier% &7| &eВиплата: %payout%'
+    click_secure: '&8Клік щоб зафіксувати'
+    already_claimed: '&cВже забрано'
+    no_bet: '&7Немає ставки'
+    auto_cashout: '&eАвтозабір: %value%'
+    auto_off: '&cВимк'
+    auto_cashout_lore: '&7ЛКМ +0.10x | ПКМ -0.10x | Shift: ±1.0x'
+  daily:
+    pointer: '&e&lПриз'
+    pointer_lore: '&7Колесо зупиняється тут'
+    reward_lore: '&7Шанс: &f%chance%%'
+    spinning: '&7Крутиться...'
+    spin_lore: '&7Безкоштовно раз на %hours%г'
+    rewards:
+      chips_100: 'Фішки'
+      money_500: 'Монети'
+      diamond: 'Діаманти'
+    cooldown: '&cПерезарядка'
+    cooldown_lore: '&7Наступний спін через: %time%'
+    spin: '&a&lКРУТИТИ'
+  wheel:
+    pointer: '&e&lВказівник'
+    pointer_lore: '&7Виграшний сектор зупиняється тут'
+    color: '%selected%&e%color% &7x%multiplier%'
+    color_lore: '&7Клік щоб обрати'
+    bet: '&6Ставка: %amount% %currency%'
+    bet_lore: '&7ЛКМ + | ПКМ -'
+    balance: '&7Баланс: %balance%'
+    start: '&aСтарт'
+    colors:
+      orange: Помаранчевий
+      yellow: Жовтий
+      blue: Синій
+      red: Червоний
+  mines:
+    help_name: '&e&lЯк грати'
+    help_lore:
+    - '&71. Оберіть кількість мін (ЛКМ/ПКМ)'
+    - '&7  та ставку (ЛКМ/ПКМ, Shift = x10)'
+    - '&72. Натисніть СТАРТ щоб зробити ставку'
+    - '&73. Клікайте по клітинках'
+    - '&74. Уникайте мін — забирайте виграш'
+    - '&7   у будь-який момент за поточним множником'
+    mine_lore:
+    - '&7ЛКМ: +1 міна'
+    - '&7ПКМ: -1 міна'
+    - '&7Більше мін = вищий множник'
+    title: '&6&lМІНИ'
+    active: '&6Раунд мін триває'
+    progress: '&7Безпечних клітинок: %opened%'
+    instructions: '&7Оберіть ставку і міни, потім СТАРТ'
+    mine_down: '&c- Міна'
+    mine_count: '&eМіни: %count%'
+    mine_up: '&a+ Міна'
+    bet_down: '&c- Ставка'
+    bet_up: '&a+ Ставка'
+    start: '&a&lПОЧАТИ РАУНД'
+    started: '&7Раунд почато'
+    start_disabled: '&7Спочатку завершіть поточний раунд'
+    start_lore: '&7Клік щоб зробити ставку'
+    mine_revealed: '&cМіна'
+    safe_revealed: '&aБезпечно'
+    balance: '&6Фішки: %amount%'
+    cashout: '&a&lЗАБРАТИ'
+    cashout_lore: '&7Виплата: %payout% (x%multiplier%)'
+    cashout_unavailable: '&7Спочатку відкрийте безпечну клітинку'
+    round_over: '&cРаунд завершено'
+  dice:
+    help_name: '&e&lЯк грати в Кості'
+    help_lore:
+    - '&7Кидок числа від 1 до 100.'
+    - '&7Оберіть режим: БІЛЬШЕ / МЕНШЕ / ТОЧНО'
+    - '&7та цільове число.'
+    - '&7Вищий ризик = вища виплата.'
+    - '&7Приклад: БІЛЬШЕ 50 виграє на 51-100.'
+    bet_lore: '&7ЛКМ + | ПКМ -'
+    mode: '&eРежим: %mode%'
+    mode_lore: '&7Клік щоб змінити прогноз'
+    target: '&eЦіль: %target%'
+    target_lore: '&7ЛКМ + | ПКМ -'
+    roll: '&a&lКИНУТИ КОСТІ'
+    roll_lore: '&7Кидок від 1 до 100'
+    last_result: '&eОстанній кидок: &f%result% &7- %status%'
+    no_result: '&7Ще немає кидків'
+    win: '&aПЕРЕМОГА'
+    loss: '&cПРОГРАШ'
+    balance: '&6Фішки: %amount%'
+    modes:
+      over: 'Більше'
+      under: 'Менше'
+      exact: 'Точно'
+
+messages:
+  prefix: '&7[&6Casino&7] '
+  reload_success: '&aПерезавантажено!'
+  players_only: '&cТільки для гравців!'
+  no_permission: '&cНемає дозволу!'
+  insufficient_funds: '&cНедостатньо коштів!'
+  economy_unavailable: '&cЕкономіка недоступна, фішки повернуто.'
+  no_chips: '&cНедостатньо фішок!'
+  current_chips: '&7(У вас: %chips% фішок)'
+  current_balance: '&7(У вас: %balance%)'
+  cancel_hint: '&7(Напишіть cancel щоб скасувати)'
+  invalid_number: '&cНевірне число!'
+  min_exchange: '&cМінімум: %min%!'
+  max_selection: '&cЛіміт вибору: %limit%!'
+  game_disabled: '&cЦя гра вимкнена!'
+  enter_buy_enhanced: '&eВведіть кількість %currency% для купівлі фішок:'
+  enter_sell_enhanced: '&eВведіть кількість фішок для продажу за %currency%:'
+  exchange:
+    cancelled: '&cОперацію скасовано.'
+    buy_success: '&aКуплено %chips% фішок за %coins% %currency%.'
+    sell_success: '&aПродано %chips% фішок за %coins% %currency%.'
+  roulette:
+    win: '&aРезультат: %color%%number% -> Виграш: %payout% фішок!'
+    loss: '&cРезультат: %color%%number% -> Програш: %bet% фішок.'
+    spectate: '&7Результат: %color%%number% (%colorname%)'
+    bet_placed: '&aСтавка %amount% на %bet%'
+    bet_removed: '&eСтавку знято.'
+    closed: '&cСтавки закриті!'
+    opposing: '&cНе можна ставити на протилежні кольори!'
+    dozen: '&cМожна обрати лише одну дюжину!'
+  slots:
+    win: '&6ПЕРЕМОГА! %matches%x %symbol% (x%mult%) -> +%payout% фішок!'
+    loss: '&cНемає збігу! Спробуйте ще.'
+  crash:
+    no_change: '&cЗараз не можна змінити ставку!'
+    started: '&cРаунд уже почався!'
+    locked: '&aСтавку %bet% зафіксовано.'
+    cashed_out: '&6ЗАБРАНО! x%mult% -> +%win%'
+    exploded: '&cКРАХ НА x%mult%!'
+  daily:
+    already_spinning: '&cКолесо вже крутиться!'
+    reward_money: '&aВи отримали %amount% %currency%!'
+    reward_chips: '&aВи отримали %amount% фішок!'
+    reward_item: '&bВи отримали %reward% x%amount%!'
+    no_rewards: '&cНагороди не налаштовані'
+    reward: '&aВи отримали %reward% x%amount%!'
+    cooldown: '&cНаступна спроба через %time%'
+  wheel:
+    already_running: '&cГра вже йде!'
+    select_color: '&cОберіть колір!'
+    win: '&aПеремога! %color% -> +%amount%'
+    loss: '&cВипало %color%. Ставку програно.'
+  setup:
+    separator: '&6============================================='
+    wizard_title: '&e[ CasinoRoulette — Налаштування ]'
+    wizard_subtitle: '&fДавайте налаштуємо плагін!'
+    lang_auto_applied: '&eМова: автоматично (за клієнтом гравця)'
+    lang_auto_info: '&7Мова вибирається автоматично за клієнтом гравця.'
+    step_economy: '&bОберіть систему валюти сервера:'
+    auto_done: '&a[CasinoRoulette] &7Налаштування завершено автоматично. Економіка: &f%mode%'
+    invalid_economy: '&cНевідомий режим економіки. Використовуйте vault, playerpoints, item, internal або auto.'
+    economy_unavailable: '&cОбраний економічний провайдер недоступний. Перевірте, чи потрібний плагін встановлено та увімкнено.'
+    step1: '&bКрок 1: оберіть мову плагіна:'
+    step2: '&bКрок 2: оберіть систему валюти сервера:'
+    already_configured: '&cПлагін уже налаштовано!'
+    not_configured: '&cПлагін ще не налаштовано. Зверніться до адміністратора.'
+    completed_title: '&a[ Налаштування завершено! ]'
+    completed_by: '&fНалаштування завершив %player%!'
+    lang_applied: '&eМова: %lang%'
+    eco_applied: '&eРежим валюти: %eco%'
+    change_hint: '&7Будь-які налаштування можна змінити в config.yml у будь-який час.'
+    status: '&8   Статус: %status%'
+    status_eco_found: '&a(Економіку знайдено)'
+    status_eco_missing: '&c(Плагін економіки не знайдено)'
+    status_item: '&a(Завжди доступно)'
+    click: '&7Клік'
+    command_hint: '&7/casino setup %type% %value%'
+    eco_vault: '&a&l[ Vault Economy ]'
+    eco_vault_disabled: '&7&l[ Vault Economy ]'
+    eco_item: '&6&l[ Предметна валюта ]'
+    eco_playerpoints: '&a&l[ PlayerPoints ]'
+    eco_playerpoints_disabled: '&7&l[ PlayerPoints ]'
+    eco_internal: '&d&l[ Внутрішня економіка ]'
+    eco_auto: '&b&l[ AUTO ]'
+    language:
+      en: '&a&l[ English ]'
+      ru: '&c&l[ Русский ]'
+      de: '&e&l[ Deutsch ]'
+      fr: '&b&l[ Français ]'
+      tr: '&6&l[ Türkçe ]'
+      pl: '&f&l[ Polski ]'
+      pt_br: '&a&l[ Português BR ]'
+      es: '&6&l[ Español ]'
+      it: '&b&l[ Italiano ]'
+      uk: '&e&l[ Українська ]'
+  update:
+    available: '&6[CasinoRoulette] &eДоступне оновлення: &f%version%'
+    download: '&7Завантажити: &bhttps://modrinth.com/plugin/casinoroulette'
+    up_to_date: CasinoRoulette актуальної версії (%version%)
+    console:
+      title: ╔══════════════════════════════════╗
+      available: '║     CasinoRoulette UPDATE AVAILABLE    '
+      version: '║  New version: %version%               '
+      link: '║  Download: https://modrinth.com/plugin/casinoroulette '
+      bottom: ╚══════════════════════════════════╝
+  mines:
+    started: '&aРаунд мін почато. Відкривайте безпечні клітинки і забирайте виграш коли готові.'
+    hit: '&cВи знайшли міну. Раунд завершено.'
+    safe: '&aБезпечна клітинка! Виплата: %payout% (x%multiplier%).'
+    cashed_out: '&6Забрано %payout% при x%multiplier%!'
+  dice:
+    win: '&aВи кинули %result%! Виплата: %payout% (x%multiplier%).'
+    loss: '&cВи кинули %result%. Прогноз був неправильним.'
+words:
+  color:
+    red: Червоне
+    black: Чорне
+    zero: Зеро
+leaderboard:
+  category_name: '&e&l%category%'
+  category_leader: '&7Лідер: %leader%'
+  category_click: '&aКлік щоб відкрити'
+  entry_name: '&6#%place% &f%player%'
+  entry_value: '&eЗначення: &a%value%'
+  entry_wins: '&7Перемоги: &f%wins%'
+  entry_games: '&7Ігор: &f%games%'
+  current_category: '&e%category%'
+  empty: '&7Даних ще немає'
+  cat:
+    money: 💰 Найбагатші гравці
+    wins: 🏆 Найбільше перемог
+    bets: 🎲 Найбільше ставок
+    games: ⌚ Найбільше ігор
+    biggest_win: ⭐ Найбільший виграш
+    biggest_loss: ☠ Найбільший програш
+    daily: 🎁 Використання щоденного колеса
+    cases: 📦 Відкритих кейсів
+    wheel: 🎡 Обертань колеса фортуни
+    chips_bought: 🪙 Куплених фішок

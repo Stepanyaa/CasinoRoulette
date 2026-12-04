@@ -1,7 +1,7 @@
 # CasinoRoulette language file (pt_br)
 # Auto-generated - full translations
 
-config-version: 1.3.0
+config-version: 1.4.0
 common:
   time_short: '%hours%h %minutes%min'
   back: '&cVoltar'
@@ -26,13 +26,39 @@ gui:
     stats: Estatísticas
     slots: Caça-níqueis
     crash: Crash
+    mines: Minas
+    dice: Dados
     leaderboards: Rankings
     wheel: Roda da Fortuna
     daily: Roda Grátis
+    games: 'Cassino: Jogos'
+
   main:
     play_roulette: '&a&lJOGAR ROLETA'
     slots: '&c&lCAÇA-NÍQUEIS'
     crash: '&c&lCRASH'
+    mines: '&b&lMINAS'
+    dice: '&e&lDADOS'
+    games: '&6&lJOGOS'
+    games_lore:
+    - '&7Roleta, Roda da Fortuna, Slots e Crash'
+    - '&7Minas, Dados e roda diária grátis'
+    roulette_lore:
+    - '&7Roleta clássica'
+    - '&7Aposte em números, cores e dúzias'
+    wheel_lore:
+    - '&7Gire a roda por prêmios'
+    daily_lore:
+    - '&7Giro grátis uma vez por dia'
+    slots_lore:
+    - '&7Caça-níqueis clássico'
+    crash_lore:
+    - '&7Saque antes de quebrar'
+    mines_lore:
+    - '&7Revele casas seguras, evite minas'
+    - '&7Saque a qualquer momento'
+    dice_lore:
+    - '&7Adivinhe acima/abaixo/exato'
     stats: '&bEstatísticas'
     exchange: '&eTroca'
     wheel: '&6&lRODA DA FORTUNA'
@@ -78,6 +104,8 @@ gui:
     doz3: '&63ª dúzia'
     your_chips: '&6Fichas: %amount%'
     history: '&bHistórico: %history%'
+    hot: '&cQuentes: %numbers%'
+    cold: '&bFrios: %numbers%'
   stats:
     title_item: '&6Estatísticas'
     wins: '&eVitórias: %amount%'
@@ -85,6 +113,9 @@ gui:
     rounds: '&eRodadas jogadas: %amount%'
     won: '&aTotal ganho: %amount% fichas'
     lost: '&cTotal perdido: %amount% fichas'
+    win_rate: '&bTaxa de vitória: %amount%%'
+    biggest_win: '&6Maior ganho: %amount%'
+    biggest_loss: '&cMaior perda: %amount%'
   slots:
     spin: '&6GIRAR!'
     spinning: '&cGIRANDO...'
@@ -99,6 +130,9 @@ gui:
     click_secure: '&8Clique para garantir'
     already_claimed: '&cJá sacado'
     no_bet: '&7Sem aposta'
+    auto_cashout: '&eRetirada automática: %value%'
+    auto_off: '&cDesativada'
+    auto_cashout_lore: '&7Clique esquerdo +0,10x | direito -0,10x | Shift: ±1,0x'
   daily:
     pointer: '&e&lPrêmio'
     pointer_lore: '&7A roleta para aqui'
@@ -126,6 +160,64 @@ gui:
       yellow: Amarelo
       blue: Azul
       red: Vermelho
+  mines:
+    help_name: '&e&lComo jogar'
+    help_lore:
+    - '&71. Defina o número de minas (ESQ/DIR)'
+    - '&7  e a aposta (ESQ/DIR, Shift = x10)'
+    - '&72. Pressione INICIAR para apostar'
+    - '&73. Clique nas casas para revelar'
+    - '&74. Evite minas — saque a qualquer momento'
+    - '&7   com o multiplicador atual'
+    mine_lore:
+    - '&7Clique esquerdo: +1 mina'
+    - '&7Clique direito: -1 mina'
+    - '&7Mais minas = maior multiplicador'
+    title: '&6&lMINAS'
+    active: '&6Rodada de minas em andamento'
+    progress: '&7Casas seguras: %opened%'
+    instructions: '&7Defina a aposta e o número de minas, depois comece'
+    mine_down: '&c- Mina'
+    mine_count: '&eMinas: %count%'
+    mine_up: '&a+ Mina'
+    bet_down: '&c- Aposta'
+    bet_up: '&a+ Aposta'
+    start: '&a&lINICIAR RODADA'
+    started: '&7Rodada iniciada'
+    start_disabled: '&7Termine a rodada atual primeiro'
+    start_lore: '&7Clique para fazer a aposta'
+    mine_revealed: '&cMina'
+    safe_revealed: '&aSeguro'
+    balance: '&6Fichas: %amount%'
+    cashout: '&a&lSACAR'
+    cashout_lore: '&7Pagamento: %payout% (x%multiplier%)'
+    cashout_unavailable: '&7Revele uma casa segura primeiro'
+    round_over: '&cRodada encerrada'
+  dice:
+    help_name: '&e&lComo jogar Dados'
+    help_lore:
+    - '&7Role um número de 1 a 100.'
+    - '&7Escolha o modo: ACIMA / ABAIXO / EXATO'
+    - '&7e o número alvo.'
+    - '&7Maior risco = maior pagamento.'
+    - '&7Exemplo: ACIMA 50 ganha em 51-100.'
+    bet_lore: '&7Clique esquerdo + | direito -'
+    mode: '&eModo: %mode%'
+    mode_lore: '&7Clique para trocar a previsão'
+    target: '&eAlvo: %target%'
+    target_lore: '&7Clique esquerdo + | direito -'
+    roll: '&a&lROLAR DADO'
+    roll_lore: '&7Resultado de 1 a 100'
+    last_result: '&eÚltimo resultado: &f%result% &7- %status%'
+    no_result: '&7Nenhuma rolagem ainda'
+    win: '&aVITÓRIA'
+    loss: '&cDERROTA'
+    balance: '&6Fichas: %amount%'
+    modes:
+      over: 'Acima de'
+      under: 'Abaixo de'
+      exact: 'Exato'
+
 messages:
   prefix: '&7[&6Cassino&7] '
   reload_success: '&aRecarregado!'
@@ -182,7 +274,12 @@ messages:
     separator: '&6============================================='
     wizard_title: '&e[ CasinoRoulette — Configuração ]'
     wizard_subtitle: '&fVamos configurar o plugin!'
+    lang_auto_applied: '&eIdioma: automático (do cliente do jogador)'
+    lang_auto_info: '&7O idioma é selecionado automaticamente pelo cliente do jogador.'
+    step_economy: '&bEscolha o sistema de moeda do servidor:'
     auto_done: '&a[CasinoRoulette] &7Configuração concluída automaticamente. Economia: &f%mode%'
+    invalid_economy: '&cModo de economia desconhecido. Use vault, playerpoints, item, internal ou auto.'
+    economy_unavailable: '&cO provedor de economia selecionado está indisponível. Verifique se o plugin necessário está instalado e ativado.'
     step1: '&bPasso 1: escolha o idioma do plugin:'
     step2: '&bPasso 2: escolha o sistema de moeda:'
     already_configured: '&cO plugin já está configurado!'
@@ -203,6 +300,7 @@ messages:
     eco_item: '&6&l[ Moeda de item ]'
     eco_playerpoints: '&a&l[ PlayerPoints ]'
     eco_playerpoints_disabled: '&7&l[ PlayerPoints ]'
+    eco_internal: '&d&l[ Economia interna ]'
     eco_auto: '&b&l[ AUTO ]'
     language:
       en: '&a&l[ English ]'
@@ -212,6 +310,9 @@ messages:
       tr: '&6&l[ Türkçe ]'
       pl: '&f&l[ Polski ]'
       pt_br: '&a&l[ Português BR ]'
+      es: '&6&l[ Español ]'
+      it: '&b&l[ Italiano ]'
+      uk: '&e&l[ Українська ]'
   update:
     available: '&6[CasinoRoulette] &eUma atualização está disponível: &f%version%'
     download: '&7Baixar: &bhttps://modrinth.com/plugin/casinoroulette'
@@ -222,6 +323,14 @@ messages:
       version: '║  Nova versão: %version%               '
       link: '║  Download: https://modrinth.com/plugin/casinoroulette '
       bottom: ╚══════════════════════════════════╝
+  mines:
+    started: '&aRodada de Minas iniciada. Revele casas seguras e retire seus ganhos.'
+    hit: '&cVocê encontrou uma mina. A rodada terminou.'
+    safe: '&aSeguro! Pagamento: %payout% (x%multiplier%).'
+    cashed_out: '&6Você retirou %payout% em x%multiplier%!'
+  dice:
+    win: '&aVocê tirou %result%! Pagamento: %payout% (x%multiplier%).'
+    loss: '&cVocê tirou %result%. Sua previsão estava incorreta.'
 words:
   color:
     red: Vermelho

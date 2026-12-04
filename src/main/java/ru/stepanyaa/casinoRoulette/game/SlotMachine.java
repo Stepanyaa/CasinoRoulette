@@ -190,7 +190,7 @@ public final class SlotMachine {
         final int bet = clampBet(currentBet.getOrDefault(uuid, ctx.minBet()));
         if (!ctx.chips().take(uuid, bet)) {
             spinning.remove(uuid);
-            player.sendMessage(ctx.messages().prefix()
+            player.sendMessage(ctx.prefix()
                     + ctx.msg("messages.insufficient_funds", "&cYou do not have enough funds!"));
             return;
         }
@@ -202,7 +202,7 @@ public final class SlotMachine {
         final int[] frame = {0};
 
         activeSpinBet.put(uuid, bet);
-        CasinoTask spinTask = CasinoScheduler.timerAtEntity(player.handle(), 0L, 2L, task -> {
+        CasinoTask spinTask = CasinoScheduler.timerAtEntity(player.handle(), 0L, 2L, task -> ctx.withLocale(player, () -> {
             if (!player.isOnline() || !spinning.contains(uuid)) {
                 abortSpin(uuid, bet, true);
                 task.cancel();
@@ -223,7 +223,7 @@ public final class SlotMachine {
             task.cancel();
             activeSpinTasks.remove(uuid);
             settle(player, screen, bet);
-        });
+        }));
         activeSpinTasks.put(uuid, spinTask);
     }
 
@@ -250,7 +250,7 @@ public final class SlotMachine {
             }
         }
 
-        String prefix = ctx.messages().prefix();
+        String prefix = ctx.prefix();
         if (matches >= 3) {
             int baseMultiplier = ctx.config().getInt("slots.multipliers." + winner,
                     ctx.config().getInt("slots.multipliers.DEFAULT", 5));

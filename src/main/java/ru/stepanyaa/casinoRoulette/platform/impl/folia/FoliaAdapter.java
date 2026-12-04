@@ -19,7 +19,7 @@ public class FoliaAdapter extends PaperAdapter {
     @Override
     protected SchedulerBackend createSchedulerBackend() {
         try {
-            return new FoliaSchedulerBackend(plugin);
+            return new ru.stepanyaa.casinoRoulette.scheduler.impl.FoliaSchedulerBackend(plugin);
         } catch (ReflectiveOperationException unavailable) {
             throw new IllegalStateException(
                     "Detected Folia, but its region schedulers could not be resolved ("

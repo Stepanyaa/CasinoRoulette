@@ -29,7 +29,7 @@
       "id": "casinoroulette",
       "name": "CasinoRoulette",
       "entrypoint": "ru.stepanyaa.casinoRoulette.bootstrap.SpongeBootstrap",
-      "description": "Multi-platform casino: roulette, slots, crash, wheel of fortune, daily wheel and cases."
+      "description": "Multi-platform casino: roulette, Mines, Dice, slots, crash, wheel of fortune and daily wheel."
     }
   ]
 }

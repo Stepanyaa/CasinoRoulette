@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 public final class GameContext {
@@ -30,6 +31,7 @@ public final class GameContext {
     private final StatsStore stats;
 
     private final Map<String, YamlDocument> documents = new ConcurrentHashMap<>();
+    private final ThreadLocal<String> activeLocale = new ThreadLocal<>();
 
     public GameContext(PlatformAdapter adapter, ConfigService configs, Messages messages,
                        ChipsBank chips, StatsStore stats) {
@@ -87,16 +89,81 @@ public final class GameContext {
     }
 
     public String msg(String path, String def, Object... placeholders) {
-        return messages.get(path, def, placeholders);
+        return messages.get(activeLocale.get(), path, def, placeholders);
+    }
+
+    public String msg(CasinoPlayer player, String path, String def, Object... placeholders) {
+        return messages.get(localeFor(player), path, def, placeholders);
     }
 
     public List<String> msgList(String path, List<String> def, Object... placeholders) {
-        return messages.getList(path, def, placeholders);
+        return messages.getList(activeLocale.get(), path, def, placeholders);
+    }
+
+    public List<String> msgList(CasinoPlayer player, String path, List<String> def, Object... placeholders) {
+        return messages.getList(localeFor(player), path, def, placeholders);
     }
 
     public void tell(CasinoPlayer player, String path, String def, Object... placeholders) {
         if (player != null && player.isOnline()) {
-            player.sendMessage(messages.chat(path, def, placeholders));
+            player.sendMessage(messages.chat(localeFor(player), path, def, placeholders));
+        }
+    }
+
+    private String localeFor(CasinoPlayer player) {
+        String configured = config().getString("lang", "auto");
+        if (configured != null && !configured.trim().isEmpty()
+                && !"auto".equalsIgnoreCase(configured.trim())) {
+            return configured.trim().toLowerCase(java.util.Locale.ROOT).replace('-', '_');
+        }
+        return player == null ? null : player.locale();
+    }
+
+    public String prefix() {
+        return messages.prefix(activeLocale.get());
+    }
+
+    public void withLocale(CasinoPlayer player, Runnable action) {
+        if (action == null) {
+            return;
+        }
+        String previous = activeLocale.get();
+        String locale = localeFor(player);
+        if (locale == null || locale.trim().isEmpty()) {
+            activeLocale.remove();
+        } else {
+            activeLocale.set(locale);
+        }
+        try {
+            action.run();
+        } finally {
+            if (previous == null) {
+                activeLocale.remove();
+            } else {
+                activeLocale.set(previous);
+            }
+        }
+    }
+
+    public <T> T withLocale(CasinoPlayer player, Supplier<T> action) {
+        if (action == null) {
+            return null;
+        }
+        String previous = activeLocale.get();
+        String locale = localeFor(player);
+        if (locale == null || locale.trim().isEmpty()) {
+            activeLocale.remove();
+        } else {
+            activeLocale.set(locale);
+        }
+        try {
+            return action.get();
+        } finally {
+            if (previous == null) {
+                activeLocale.remove();
+            } else {
+                activeLocale.set(previous);
+            }
         }
     }
 

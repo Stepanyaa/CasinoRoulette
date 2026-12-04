@@ -1,3 +1,5 @@
+config-version: 1.4.0
+
 # Core Economics Settings
 settings:
       is-configured: false            # Set to true once the setup wizard has been completed
@@ -26,14 +28,14 @@ economy:
             max_bet: 1000                   # Maximum bet (Items)
 
 # Language Setting (e.g., en, ru)
-lang: en
+lang: auto
 
 # Update Checker
 check-for-updates: true   # Set to false to disable update notifications
 
 # Feature toggles (turn whole systems on/off)
 features:
-      fortune-wheel: true             # Fortune Wheel game. If false, Roulette takes its slot in the main menu
+      fortune-wheel: true             # Enable or disable the Fortune Wheel game
       free-wheel: true                # Free daily Fortune Wheel
       leaderboards: true              # Leaderboards menu
 
@@ -67,6 +69,19 @@ crash:
       generation:
             instant_crash_chance: 0.30    # 30% chance to crash at 1.00x
             low_crash_chance: 0.60        # Chance to crash between 0.5x and 1.1x
+      auto-cashout:
+            default: 0.0                 # 0 disables auto cashout
+
+# Mines game settings
+mines:
+      enabled: true
+      default-mines: 3
+      return-to-player: 0.97
+
+# Dice game settings
+dice:
+      enabled: true
+      return-to-player: 0.97
 
 # Slot Machine Weights & Custom Payout Multipliers
 slots:
@@ -107,7 +122,21 @@ main-menu:
   top-winners-heads: true
   top-winners-count: 9
   buttons:
-    roulette-slot: 20
-    fortune-wheel-slot: 22
-    daily-casino-slot: 24
+    games-slot: 22
     leaderboards-slot: 31
+    profile-slot: 45
+    exchange-slot: 49
+    stats-slot: 53
+
+
+# Games submenu (roulette, wheels and arcade games)
+games-menu:
+  buttons:
+    roulette-slot: 10
+    fortune-wheel-slot: 12
+    daily-casino-slot: 14
+    slots-slot: 20
+    crash-slot: 22
+    mines-slot: 24
+    dice-slot: 31
+    back-slot: 49

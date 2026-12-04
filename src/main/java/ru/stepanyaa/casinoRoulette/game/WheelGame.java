@@ -72,7 +72,7 @@ public final class WheelGame {
 
     public void open(CasinoPlayer player) {
         if (spinning.contains(player.uuid())) {
-            player.sendMessage(ctx.messages().prefix()
+            player.sendMessage(ctx.prefix()
                     + ctx.msg("messages.wheel.already_running", "&cThe wheel is already spinning!"));
             return;
         }
@@ -230,7 +230,7 @@ public final class WheelGame {
         }
         String chosen = selectedColor.get(uuid);
         if (chosen == null) {
-            player.sendMessage(ctx.messages().prefix()
+            player.sendMessage(ctx.prefix()
                     + ctx.msg("messages.wheel.select_color", "&cPick a colour first!"));
             return;
         }
@@ -243,7 +243,7 @@ public final class WheelGame {
         final int amount = Math.max(minBet(), Math.min(maxBet(), bet.getOrDefault(uuid, minBet())));
 
         if (!ctx.chips().take(uuid, amount)) {
-            player.sendMessage(ctx.messages().prefix()
+            player.sendMessage(ctx.prefix()
                     + ctx.msg("messages.no_chips", "&cYou do not have enough chips!"));
             return;
         }
@@ -255,7 +255,7 @@ public final class WheelGame {
         final int frames = 48 + random.nextInt(24);
 
         CasinoScheduler.timerAtEntity(player.handle(), 0L,
-                Math.max(1L, wheel().getLong("wheel.animation-tick", 2L)), task -> {
+                Math.max(1L, wheel().getLong("wheel.animation-tick", 2L)), task -> ctx.withLocale(player, () -> {
                     if (!player.isOnline()) {
                         ctx.chips().add(uuid, amount);
                         spinning.remove(uuid);
@@ -272,13 +272,13 @@ public final class WheelGame {
                     }
                     task.cancel();
                     settle(player, sectors, state[1], chosen, amount);
-                });
+                }));
     }
 
     private void settle(CasinoPlayer player, List<String> sectors, int offset, String chosen, int amount) {
         UUID uuid = player.uuid();
         String win = sectors.get(Math.floorMod(POINTER_INDEX + offset, sectors.size()));
-        String prefix = ctx.messages().prefix();
+        String prefix = ctx.prefix();
 
         if (win.equalsIgnoreCase(chosen)) {
             int payout = amount * multiplier(win);

@@ -1,7 +1,7 @@
 package ru.stepanyaa.casinoRoulette.platform;
 
 import ru.stepanyaa.casinoRoulette.platform.impl.bukkit.BukkitAdapter;
-import ru.stepanyaa.casinoRoulette.platform.impl.folia.FoliaAdapter;
+import ru.stepanyaa.casinoRoulette.platform.impl.bukkit.FoliaAdapter;
 import ru.stepanyaa.casinoRoulette.platform.impl.paper.PaperAdapter;
 import ru.stepanyaa.casinoRoulette.platform.impl.paper.PurpurAdapter;
 import ru.stepanyaa.casinoRoulette.platform.impl.paper.SpigotAdapter;

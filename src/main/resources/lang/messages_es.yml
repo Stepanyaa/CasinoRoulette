@@ -1,0 +1,358 @@
+# CasinoRoulette language file (es)
+# Full translation
+
+config-version: 1.4.0
+common:
+  time_short: '%hours%h %minutes%m'
+  back: '&cAtrás'
+  awaiting: '&7...'
+  chips: fichas
+  currency_name: monedas
+  currency_name_item: objetos
+  bet_size: '&6Apuesta: %amount%'
+  bet_lore:
+  - '&7Clic izq/der para cambiar'
+  - '&7Mín: %min% | Máx: %max%'
+  bet_lore_shift:
+  - '&7Clic izq/der: +/- paso'
+  - '&7Shift: x10 paso'
+gui:
+  titles:
+    main_menu: 'Casino: Menú principal'
+    exchange: 'Casino: Cambio'
+    buy_chips: 'Casino: Comprar fichas'
+    sell_chips: 'Casino: Vender fichas'
+    roulette: Ruleta
+    stats: Estadísticas
+    slots: Tragamonedas
+    crash: Crash
+    mines: Minas
+    dice: Dados
+    leaderboards: Clasificación
+    wheel: Rueda de la fortuna
+    daily: Rueda gratis
+    games: 'Casino: Juegos'
+  main:
+    play_roulette: '&a&lJUGAR RULETA'
+    slots: '&c&lSLOTS'
+    crash: '&c&lCRASH'
+    mines: '&b&lMINAS'
+    dice: '&e&lDADOS'
+    games: '&6&lJUEGOS'
+    games_lore:
+    - '&7Ruleta, rueda, tragamonedas y Crash'
+    - '&7Minas, dados y rueda diaria gratis'
+    roulette_lore:
+    - '&7Ruleta clásica'
+    - '&7Apuesta a números, colores y docenas'
+    wheel_lore:
+    - '&7Gira la rueda por premios'
+    daily_lore:
+    - '&7Giro gratis una vez al día'
+    slots_lore:
+    - '&7Máquina tragamonedas clásica'
+    crash_lore:
+    - '&7Cobra antes de que se caiga'
+    mines_lore:
+    - '&7Revela casillas seguras, evita minas'
+    - '&7Cobra en cualquier momento'
+    dice_lore:
+    - '&7Adivina por encima/debajo/exacto'
+    stats: '&bEstadísticas'
+    exchange: '&eCambio'
+    wheel: '&6&lRUEDA DE LA FORTUNA'
+    daily: '&a&lRUEDA GRATIS'
+    leaderboards: '&e&lCLASIFICACIÓN'
+    profile_name: '&6Perfil'
+    profile_lore:
+    - '&eFichas: &f%chips%'
+    - '&eSaldo: &f%balance%'
+    top_win_name: '&e#%place% &f%player%'
+    top_win_lore:
+    - '&7Ganado en este servidor:'
+    - '&a%amount% fichas'
+  exchange:
+    buy_btn: '&a&lCOMPRAR'
+    buy_lore: '&7Cambiar %currency% por fichas'
+    sell_btn: '&c&lVENDER'
+    sell_lore: '&7Convertir fichas a %currency%'
+    commission: '&6Comisión: %fee%%'
+  buy:
+    item_name: '&aComprar %amount%'
+    price: '&7Precio: %price% %currency%'
+    receive: '&eRecibes: %chips% fichas'
+    custom: '&aCantidad personalizada'
+    custom_lore: '&7Escribe la cantidad en el chat'
+  sell:
+    item_name: '&cVender %amount%'
+    price: '&7Precio: %price% fichas'
+    receive: '&eRecibes: %coins% %currency%'
+    custom: '&cCantidad personalizada'
+    custom_lore: '&7Escribe la cantidad en el chat'
+  roulette:
+    accepting: '&6Aceptando apuestas...'
+    spinning_in: '&eGira en: %time%s'
+    in_progress: '&cGIRO EN CURSO'
+    bet_placed: '&eApuesta: %amount%'
+    click_to_bet: '&7Clic — apostar %amount%'
+    click_to_bet_no_amt: '&7Clic para apostar'
+    red: '&cRojo'
+    black: '&8Negro'
+    doz1: '&a1ª Docena'
+    doz2: '&b2ª Docena'
+    doz3: '&63ª Docena'
+    your_chips: '&6Fichas: %amount%'
+    history: '&bHistorial: %history%'
+    hot: '&cCalientes: %numbers%'
+    cold: '&bFríos: %numbers%'
+  stats:
+    title_item: '&6Estadísticas'
+    wins: '&eVictorias: %amount%'
+    losses: '&eDerrotas: %amount%'
+    rounds: '&eRondas jugadas: %amount%'
+    won: '&aTotal ganado: %amount% fichas'
+    lost: '&cTotal perdido: %amount% fichas'
+    win_rate: '&bTasa de victoria: %amount%%'
+    biggest_win: '&6Mayor ganancia: %amount%'
+    biggest_loss: '&cMayor pérdida: %amount%'
+  slots:
+    spin: '&6¡GIRAR!'
+    spinning: '&cGIRANDO...'
+  crash:
+    place_bet: '&eAPOSTAR'
+    place_bet_lore: '&7Cantidad: %amount%'
+    multiplier: '&6x%multiplier%'
+    awaiting: '&7Esperando apuesta...'
+    crashed: '&cCayó en x%multiplier%'
+    cashout: '&aCOBRAR x%multiplier%'
+    cashout_lore: '&eX: x%multiplier% &7| &ePago: %payout%'
+    click_secure: '&8Clic para asegurar'
+    already_claimed: '&cYa cobrado'
+    no_bet: '&7Sin apuesta'
+    auto_cashout: '&eAuto cobro: %value%'
+    auto_off: '&cOff'
+    auto_cashout_lore: '&7Clic izq +0.10x | Clic der -0.10x | Shift: ±1.0x'
+  daily:
+    pointer: '&e&lPremio'
+    pointer_lore: '&7La rueda se detiene aquí'
+    reward_lore: '&7Probabilidad: &f%chance%%'
+    spinning: '&7Girando...'
+    spin_lore: '&7Gratis cada %hours%h'
+    rewards:
+      chips_100: 'Fichas'
+      money_500: 'Monedas'
+      diamond: 'Diamantes'
+    cooldown: '&cEnfriamiento'
+    cooldown_lore: '&7Próximo giro en: %time%'
+    spin: '&a&lGIRAR'
+  wheel:
+    pointer: '&e&lPuntero'
+    pointer_lore: '&7El sector ganador se detiene aquí'
+    color: '%selected%&e%color% &7x%multiplier%'
+    color_lore: '&7Clic para elegir'
+    bet: '&6Apuesta: %amount% %currency%'
+    bet_lore: '&7Clic izq + | Clic der -'
+    balance: '&7Saldo: %balance%'
+    start: '&aEmpezar'
+    colors:
+      orange: Naranja
+      yellow: Amarillo
+      blue: Azul
+      red: Rojo
+  mines:
+    help_name: '&e&lCómo jugar'
+    help_lore:
+    - '&71. Elige el número de minas (clic izq/der)'
+    - '&7  y la apuesta (clic izq/der, Shift = x10)'
+    - '&72. Pulsa INICIAR para apostar'
+    - '&73. Haz clic en las casillas para revelar'
+    - '&74. Evita las minas — cobra en cualquier momento'
+    - '&7   con el multiplicador actual'
+    mine_lore:
+    - '&7Clic izquierdo: +1 mina'
+    - '&7Clic derecho: -1 mina'
+    - '&7Más minas = mayor multiplicador'
+    title: '&6&lMINAS'
+    active: '&6Ronda de minas en curso'
+    progress: '&7Casillas seguras: %opened%'
+    instructions: '&7Elige apuesta y minas, luego INICIAR'
+    mine_down: '&c- Mina'
+    mine_count: '&eMinas: %count%'
+    mine_up: '&a+ Mina'
+    bet_down: '&c- Apuesta'
+    bet_up: '&a+ Apuesta'
+    start: '&a&lINICIAR RONDA'
+    started: '&7Ronda iniciada'
+    start_disabled: '&7Termina primero la ronda actual'
+    start_lore: '&7Clic para colocar la apuesta'
+    mine_revealed: '&cMina'
+    safe_revealed: '&aSeguro'
+    balance: '&6Fichas: %amount%'
+    cashout: '&a&lCOBRAR'
+    cashout_lore: '&7Pago: %payout% (x%multiplier%)'
+    cashout_unavailable: '&7Revela primero una casilla segura'
+    round_over: '&cRonda terminada'
+  dice:
+    help_name: '&e&lCómo jugar a los Dados'
+    help_lore:
+    - '&7Tira un número del 1 al 100.'
+    - '&7Elige el modo: POR ENCIMA / POR DEBAJO / EXACTO'
+    - '&7y el número objetivo.'
+    - '&7Mayor riesgo = mayor pago.'
+    - '&7Ejemplo: POR ENCIMA 50 gana en 51-100.'
+    bet_lore: '&7Clic izq + | Clic der -'
+    mode: '&eModo: %mode%'
+    mode_lore: '&7Clic para cambiar predicción'
+    target: '&eObjetivo: %target%'
+    target_lore: '&7Clic izq + | Clic der -'
+    roll: '&a&lTIRAR DADOS'
+    roll_lore: '&7Tira del 1 al 100'
+    last_result: '&eÚltima tirada: &f%result% &7- %status%'
+    no_result: '&7Aún no hay tiradas'
+    win: '&aGANASTE'
+    loss: '&cPERDISTE'
+    balance: '&6Fichas: %amount%'
+    modes:
+      over: 'Por encima'
+      under: 'Por debajo'
+      exact: 'Exacto'
+
+messages:
+  prefix: '&7[&6Casino&7] '
+  reload_success: '&a¡Recargado!'
+  players_only: '&c¡Solo jugadores!'
+  no_permission: '&c¡No tienes permiso!'
+  insufficient_funds: '&c¡Fondos insuficientes!'
+  economy_unavailable: '&cLa economía no está disponible, se devolvieron tus fichas.'
+  no_chips: '&c¡No tienes suficientes fichas!'
+  current_chips: '&7(Tienes: %chips% fichas)'
+  current_balance: '&7(Tienes: %balance%)'
+  cancel_hint: '&7(Escribe cancel para cancelar)'
+  invalid_number: '&c¡Número inválido!'
+  min_exchange: '&cMínimo: %min%!'
+  max_selection: '&cLímite de selección: %limit%!'
+  game_disabled: '&c¡Este juego está desactivado!'
+  enter_buy_enhanced: '&eIntroduce la cantidad de %currency% para comprar fichas:'
+  enter_sell_enhanced: '&eIntroduce la cantidad de fichas a vender por %currency%:'
+  exchange:
+    cancelled: '&cOperación cancelada.'
+    buy_success: '&aCompraste %chips% fichas por %coins% %currency%.'
+    sell_success: '&aVendiste %chips% fichas por %coins% %currency%.'
+  roulette:
+    win: '&aResultado: %color%%number% -> Ganaste: %payout% fichas!'
+    loss: '&cResultado: %color%%number% -> Perdiste: %bet% fichas.'
+    spectate: '&7Resultado: %color%%number% (%colorname%)'
+    bet_placed: '&aApuesta de %amount% en %bet%'
+    bet_removed: '&eApuesta eliminada.'
+    closed: '&c¡Las apuestas están cerradas!'
+    opposing: '&c¡No puedes apostar a colores opuestos!'
+    dozen: '&c¡Solo puedes elegir una docena!'
+  slots:
+    win: '&6¡GANASTE! %matches%x %symbol% (x%mult%) -> +%payout% fichas!'
+    loss: '&c¡Sin coincidencia! Inténtalo de nuevo.'
+  crash:
+    no_change: '&c¡No se puede cambiar la apuesta ahora!'
+    started: '&c¡La ronda ya empezó!'
+    locked: '&aApuesta de %bet% bloqueada.'
+    cashed_out: '&6¡COBRADO! x%mult% -> +%win%'
+    exploded: '&c¡CRASH EN x%mult%!'
+  daily:
+    already_spinning: '&c¡La rueda ya está girando!'
+    reward_money: '&a¡Recibiste %amount% %currency%!'
+    reward_chips: '&a¡Recibiste %amount% fichas!'
+    reward_item: '&b¡Recibiste %reward% x%amount%!'
+    no_rewards: '&cLas recompensas no están configuradas'
+    reward: '&a¡Recibiste %reward% x%amount%!'
+    cooldown: '&cPróximo intento en %time%'
+  wheel:
+    already_running: '&c¡El juego ya está en marcha!'
+    select_color: '&c¡Elige un color!'
+    win: '&a¡Ganaste! %color% -> +%amount%'
+    loss: '&cCayó en %color%. Apuesta perdida.'
+  setup:
+    separator: '&6============================================='
+    wizard_title: '&e[ CasinoRoulette — Configuración ]'
+    wizard_subtitle: '&f¡Vamos a configurar el plugin!'
+    lang_auto_applied: '&eIdioma: automático (del cliente del jugador)'
+    lang_auto_info: '&7El idioma se selecciona automáticamente según el cliente del jugador.'
+    step_economy: '&bElige el sistema de moneda del servidor:'
+    auto_done: '&a[CasinoRoulette] &7Configuración completada automáticamente. Economía: &f%mode%'
+    invalid_economy: '&cModo de economía desconocido. Usa vault, playerpoints, item, internal o auto.'
+    economy_unavailable: '&cEl proveedor de economía seleccionado no está disponible. Comprueba que el plugin requerido esté instalado y activado.'
+    step1: '&bPaso 1: elige el idioma del plugin:'
+    step2: '&bPaso 2: elige el sistema de moneda del servidor:'
+    already_configured: '&c¡El plugin ya está configurado!'
+    not_configured: '&cEl plugin aún no está configurado. Contacta a un administrador.'
+    completed_title: '&a[ ¡Configuración completada! ]'
+    completed_by: '&fConfiguración completada por %player%!'
+    lang_applied: '&eIdioma: %lang%'
+    eco_applied: '&eModo de moneda: %eco%'
+    change_hint: '&7Puedes cambiar cualquier ajuste en config.yml en cualquier momento.'
+    status: '&8   Estado: %status%'
+    status_eco_found: '&a(Economía encontrada)'
+    status_eco_missing: '&c(No se encontró plugin de economía)'
+    status_item: '&a(Siempre disponible)'
+    click: '&7Clic'
+    command_hint: '&7/casino setup %type% %value%'
+    eco_vault: '&a&l[ Vault Economy ]'
+    eco_vault_disabled: '&7&l[ Vault Economy ]'
+    eco_item: '&6&l[ Moneda por objeto ]'
+    eco_playerpoints: '&a&l[ PlayerPoints ]'
+    eco_playerpoints_disabled: '&7&l[ PlayerPoints ]'
+    eco_internal: '&d&l[ Economía interna ]'
+    eco_auto: '&b&l[ AUTO ]'
+    language:
+      en: '&a&l[ English ]'
+      ru: '&c&l[ Русский ]'
+      de: '&e&l[ Deutsch ]'
+      fr: '&b&l[ Français ]'
+      tr: '&6&l[ Türkçe ]'
+      pl: '&f&l[ Polski ]'
+      pt_br: '&a&l[ Português BR ]'
+      es: '&6&l[ Español ]'
+      it: '&b&l[ Italiano ]'
+      uk: '&e&l[ Українська ]'
+  update:
+    available: '&6[CasinoRoulette] &eHay una actualización disponible: &f%version%'
+    download: '&7Descarga: &bhttps://modrinth.com/plugin/casinoroulette'
+    up_to_date: CasinoRoulette está actualizado (%version%)
+    console:
+      title: ╔══════════════════════════════════╗
+      available: '║     CasinoRoulette UPDATE AVAILABLE    '
+      version: '║  New version: %version%               '
+      link: '║  Download: https://modrinth.com/plugin/casinoroulette '
+      bottom: ╚══════════════════════════════════╝
+  mines:
+    started: '&aRonda de minas iniciada. Revela casillas seguras y cobra cuando quieras.'
+    hit: '&cEncontraste una mina. La ronda terminó.'
+    safe: '&a¡Casilla segura! Cobro: %payout% (x%multiplier%).'
+    cashed_out: '&6¡Cobraste %payout% a x%multiplier%!'
+  dice:
+    win: '&a¡Sacaste %result%! Pago: %payout% (x%multiplier%).'
+    loss: '&cSacaste %result%. Tu predicción fue incorrecta.'
+words:
+  color:
+    red: Rojo
+    black: Negro
+    zero: Cero
+leaderboard:
+  category_name: '&e&l%category%'
+  category_leader: '&7Líder: %leader%'
+  category_click: '&aClic para abrir'
+  entry_name: '&6#%place% &f%player%'
+  entry_value: '&eValor: &a%value%'
+  entry_wins: '&7Victorias: &f%wins%'
+  entry_games: '&7Partidas: &f%games%'
+  current_category: '&e%category%'
+  empty: '&7Aún no hay datos'
+  cat:
+    money: 💰 Jugadores más ricos
+    wins: 🏆 Más victorias
+    bets: 🎲 Más apuestas
+    games: ⌚ Más partidas
+    biggest_win: ⭐ Mayor ganancia
+    biggest_loss: ☠ Mayor pérdida
+    daily: 🎁 Usos de rueda diaria
+    cases: 📦 Cajas abiertas
+    wheel: 🎡 Giros de rueda de la fortuna
+    chips_bought: 🪙 Fichas compradas

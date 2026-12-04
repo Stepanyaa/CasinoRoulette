@@ -1,7 +1,7 @@
 # CasinoRoulette language file (ru)
 # Auto-generated - full translations
 
-config-version: 1.3.0
+config-version: 1.4.0
 common:
   time_short: '%hours%ч %minutes%м'
   back: '&cНазад'
@@ -26,13 +26,40 @@ gui:
     stats: Статистика
     slots: Игровой автомат
     crash: Краш
+    mines: Мины
+    dice: Кости
     leaderboards: Таблица лидеров
     wheel: Колесо фортуны
     daily: Бесплатное колесо фортуны
+    games: 'Казино: Игры'
+
   main:
     play_roulette: '&a&lИГРАТЬ В РУЛЕТКУ'
     slots: '&c&lСЛОТЫ'
     crash: '&c&lКРАШ'
+    mines: '&b&lМИНЫ'
+    dice: '&e&lКОСТИ'
+    games: '&6&lИГРЫ'
+    games_lore:
+    - '&7Рулетка, Колесо, Слоты, Crash'
+    - '&7Мины, Кости и бесплатное колесо'
+    roulette_lore:
+    - '&7Классическая рулетка'
+    - '&7Ставки на числа, цвета и дюжины'
+    wheel_lore:
+    - '&7Крутите колесо за призы'
+    daily_lore:
+    - '&7Бесплатный спин раз в день'
+    slots_lore:
+    - '&7Классические слоты'
+    crash_lore:
+    - '&7Заберите выигрыш до краша'
+    mines_lore:
+    - '&7Открывайте безопасные клетки'
+    - '&7Забирайте выигрыш в любой момент'
+    dice_lore:
+    - '&7Угадайте больше/меньше/точно'
+
     stats: '&bСтатистика'
     exchange: '&eОбмен'
     wheel: '&6&lКОЛЕСО ФОРТУНЫ'
@@ -78,6 +105,8 @@ gui:
     doz3: '&63-я дюжина'
     your_chips: '&6Фишки: %amount%'
     history: '&bИстория: %history%'
+    hot: '&cГорячие: %numbers%'
+    cold: '&bХолодные: %numbers%'
   stats:
     title_item: '&6Статистика'
     wins: '&eПобеды: %amount%'
@@ -85,6 +114,9 @@ gui:
     rounds: '&eСыграно раундов: %amount%'
     won: '&aВсего выиграно: %amount% фишек'
     lost: '&cВсего проиграно: %amount% фишек'
+    win_rate: '&bПроцент побед: %amount%%'
+    biggest_win: '&6Крупнейший выигрыш: %amount%'
+    biggest_loss: '&cКрупнейший проигрыш: %amount%'
   slots:
     spin: '&6КРУТИТЬ!'
     spinning: '&cВРАЩЕНИЕ...'
@@ -99,6 +131,9 @@ gui:
     click_secure: '&8Нажмите, чтобы забрать'
     already_claimed: '&cУже забрано'
     no_bet: '&7Нет ставки'
+    auto_cashout: '&eАвтозабор: %value%'
+    auto_off: '&cВыкл.'
+    auto_cashout_lore: '&7ЛКМ +0.10x | ПКМ -0.10x | Shift: ±1.0x'
   daily:
     pointer: '&e&lПриз'
     pointer_lore: '&7Здесь остановится колесо'
@@ -126,6 +161,64 @@ gui:
       yellow: Жёлтый
       blue: Синий
       red: Красный
+  mines:
+    help_name: '&e&lКак играть'
+    help_lore:
+    - '&71. Выберите число мин (ЛКМ/ПКМ)'
+    - '&7  и ставку (ЛКМ/ПКМ, Shift = x10)'
+    - '&72. Нажмите СТАРТ чтобы сделать ставку'
+    - '&73. Кликайте по клеткам'
+    - '&74. Избегайте мин — забирайте выигрыш'
+    - '&7   в любой момент по текущему множителю'
+    mine_lore:
+    - '&7ЛКМ: +1 мина'
+    - '&7ПКМ: -1 мина'
+    - '&7Больше мин = выше множитель'
+    title: '&6&lМИНЫ'
+    active: '&6Раунд в процессе'
+    progress: '&7Безопасных клеток: %opened%'
+    instructions: '&7Настройте ставку и число мин, затем начните'
+    mine_down: '&c- Мина'
+    mine_count: '&eМин: %count%'
+    mine_up: '&a+ Мина'
+    bet_down: '&c- Ставка'
+    bet_up: '&a+ Ставка'
+    start: '&a&lНАЧАТЬ РАУНД'
+    started: '&7Раунд начат'
+    start_disabled: '&7Сначала завершите текущий раунд'
+    start_lore: '&7Нажмите, чтобы сделать ставку'
+    mine_revealed: '&cМина'
+    safe_revealed: '&aБезопасно'
+    balance: '&6Фишки: %amount%'
+    cashout: '&a&lЗАБРАТЬ ВЫИГРЫШ'
+    cashout_lore: '&7Выплата: %payout% (x%multiplier%)'
+    cashout_unavailable: '&7Сначала откройте безопасную клетку'
+    round_over: '&cРаунд завершён'
+  dice:
+    help_name: '&e&lКак играть в Кости'
+    help_lore:
+    - '&7Бросок числа от 1 до 100.'
+    - '&7Выберите режим: БОЛЬШЕ / МЕНЬШЕ / ТОЧНО'
+    - '&7и целевое число.'
+    - '&7Выше риск = выше выплата.'
+    - '&7Пример: БОЛЬШЕ 50 выигрывает на 51-100.'
+    bet_lore: '&7ЛКМ + | ПКМ -'
+    mode: '&eРежим: %mode%'
+    mode_lore: '&7Нажмите, чтобы сменить прогноз'
+    target: '&eЧисло: %target%'
+    target_lore: '&7ЛКМ + | ПКМ -'
+    roll: '&a&lБРОСИТЬ КОСТИ'
+    roll_lore: '&7Результат от 1 до 100'
+    last_result: '&eПоследний бросок: &f%result% &7- %status%'
+    no_result: '&7Бросков ещё не было'
+    win: '&aПОБЕДА'
+    loss: '&cПРОИГРЫШ'
+    balance: '&6Фишки: %amount%'
+    modes:
+      over: 'Больше'
+      under: 'Меньше'
+      exact: 'Точное число'
+
 messages:
   prefix: '&7[&6Казино&7] '
   reload_success: '&aПерезагружено!'
@@ -182,7 +275,12 @@ messages:
     separator: '&6============================================='
     wizard_title: '&e[ CasinoRoulette — Настройка ]'
     wizard_subtitle: '&fДавайте настроим плагин!'
+    lang_auto_applied: '&eЯзык: автоматически (по клиенту игрока)'
+    lang_auto_info: '&7Язык выбирается автоматически по клиенту игрока.'
+    step_economy: '&bВыберите систему валюты сервера:'
     auto_done: '&a[CasinoRoulette] &7Настройка завершена автоматически. Экономика: &f%mode%'
+    invalid_economy: '&cНеизвестный режим экономики. Используйте vault, playerpoints, item, internal или auto.'
+    economy_unavailable: '&cВыбранная экономика недоступна. Проверьте, что нужный плагин установлен и включён.'
     step1: '&bШаг 1: выберите язык плагина:'
     step2: '&bШаг 2: выберите валютную систему сервера:'
     already_configured: '&cПлагин уже настроен!'
@@ -203,6 +301,7 @@ messages:
     eco_item: '&6&l[ Предметная валюта ]'
     eco_playerpoints: '&a&l[ PlayerPoints ]'
     eco_playerpoints_disabled: '&7&l[ PlayerPoints ]'
+    eco_internal: '&d&l[ Внутренняя экономика ]'
     eco_auto: '&b&l[ AUTO ]'
     language:
       en: '&a&l[ English ]'
@@ -212,6 +311,9 @@ messages:
       tr: '&6&l[ Türkçe ]'
       pl: '&f&l[ Polski ]'
       pt_br: '&a&l[ Português BR ]'
+      es: '&6&l[ Español ]'
+      it: '&b&l[ Italiano ]'
+      uk: '&e&l[ Українська ]'
   update:
     available: '&6[CasinoRoulette] &eДоступно обновление: &f%version%'
     download: '&7Скачать: &bhttps://modrinth.com/plugin/casinoroulette'
@@ -222,6 +324,14 @@ messages:
       version: '║  Новая версия: %version%           '
       link: '║  Download: https://modrinth.com/plugin/casinoroulette '
       bottom: ╚══════════════════════════════════╝
+  mines:
+    started: '&aРаунд начался. Открывайте безопасные клетки и заберите выигрыш.'
+    hit: '&cВы нашли мину. Раунд завершён.'
+    safe: '&aБезопасно! Можно забрать %payout% (x%multiplier%).'
+    cashed_out: '&6Вы забрали %payout% с множителем x%multiplier%!'
+  dice:
+    win: '&aВыпало %result%! Выплата: %payout% (x%multiplier%).'
+    loss: '&cВыпало %result%. Прогноз не совпал.'
 words:
   color:
     red: Красное

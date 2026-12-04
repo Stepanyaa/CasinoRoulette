@@ -260,7 +260,7 @@ public final class DailyWheel {
 
     private void spin(CasinoPlayer player) {
         UUID uuid = player.uuid();
-        String prefix = ctx.messages().prefix();
+        String prefix = ctx.prefix();
 
         if (spinning.contains(uuid)) {
             player.sendMessage(prefix + ctx.msg("messages.daily.already_spinning",
@@ -309,7 +309,7 @@ public final class DailyWheel {
         final int[] state = {0, 0};
         final long tick = Math.max(1L, daily().getLong("settings.animation-tick", 1L));
 
-        CasinoScheduler.timerAtEntity(player.handle(), 0L, tick, task -> {
+        CasinoScheduler.timerAtEntity(player.handle(), 0L, tick, task -> ctx.withLocale(player, () -> {
             if (!player.isOnline()) {
 
                 spinning.remove(uuid);
@@ -335,7 +335,7 @@ public final class DailyWheel {
                 return;
             }
             state[1] = frameDelay(totalSteps - state[0]);
-        });
+        }));
     }
 
     private int frameDelay(int remainingSteps) {
@@ -356,7 +356,7 @@ public final class DailyWheel {
             if (ctx.economy() == null || !ctx.economy().deposit(uuid, amount)) {
                 ctx.logger().warning("Daily wheel reward '" + reward.id + "' could not be paid to "
                         + player.name() + ": no economy is available. The free spin was not consumed.");
-                player.sendMessage(ctx.messages().prefix() + ctx.msg("messages.economy_unavailable",
+                player.sendMessage(ctx.prefix() + ctx.msg("messages.economy_unavailable",
                         "&cEconomy is unavailable, your reward could not be paid."));
                 return;
             }

@@ -1,14 +1,11 @@
 package ru.stepanyaa.casinoRoulette.platform;
 
+import org.bukkit.Bukkit;
+
+import java.util.Locale;
 import java.util.logging.Logger;
 
 public final class PlatformDetector {
-
-    private static final String FOLIA_MARKER =
-            "io.papermc.paper.threadedregions.RegionizedServer";
-
-    private static final String FOLIA_SCHEDULER_MARKER =
-            "io.papermc.paper.threadedregions.scheduler.GlobalRegionScheduler";
 
     private static final String PURPUR_MARKER =
             "org.purpurmc.purpur.PurpurConfig";
@@ -51,7 +48,7 @@ public final class PlatformDetector {
 
     private static PlatformType probe() {
 
-        if (present(FOLIA_MARKER) || present(FOLIA_SCHEDULER_MARKER)) {
+        if (isFoliaServer()) {
             return PlatformType.FOLIA;
         }
         if (present(PURPUR_MARKER) || present(PURPUR_LEGACY_MARKER)) {
@@ -73,6 +70,21 @@ public final class PlatformDetector {
         return PlatformType.UNKNOWN;
     }
 
+
+    private static boolean isFoliaServer() {
+        try {
+            String serverName = Bukkit.getName();
+            if (serverName == null) {
+                return false;
+            }
+            String normalized = serverName.trim().toLowerCase(Locale.ROOT);
+            return normalized.equals("folia") || normalized.startsWith("folia-")
+                    || normalized.startsWith("folia ");
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private static boolean present(String className) {
         try {
             Class.forName(className, false, PlatformDetector.class.getClassLoader());
@@ -85,12 +97,7 @@ public final class PlatformDetector {
     public static void logDetection(Logger logger, PlatformType type, String brand) {
         logger.info("Detected platform: " + type.displayName());
 
-        if (type == PlatformType.FOLIA && !brand.toLowerCase(java.util.Locale.ROOT).contains("folia")) {
-            logger.info("Server brand: " + brand + " (Folia reports itself as Paper; "
-                    + "detected through its regionised-server classes)");
-        } else {
-            logger.info("Server brand: " + brand);
-        }
+        logger.info("Server brand: " + brand);
         if (type.isRegionised()) {
             logger.info("Regionised threading detected - using Region/Entity/GlobalRegion schedulers.");
         }
