@@ -150,6 +150,22 @@ public final class SpongeBootstrap {
                 }
                 else if (action.equals("wheel")) core.games().wheel().open(player);
                 else if (action.equals("daily")) core.games().daily().open(player);
+                else if (action.equals("mines")) {
+                    if (core.context().config().getBoolean("mines.enabled", true)) {
+                        core.games().mines().open(player);
+                    } else {
+                        sender.sendMessage(core.context().messages().prefix()
+                                + core.context().msg("messages.game_disabled", "&cThis game is disabled."));
+                    }
+                }
+                else if (action.equals("dice")) {
+                    if (core.context().config().getBoolean("dice.enabled", true)) {
+                        core.games().dice().open(player);
+                    } else {
+                        sender.sendMessage(core.context().messages().prefix()
+                                + core.context().msg("messages.game_disabled", "&cThis game is disabled."));
+                    }
+                }
                 else if (action.equals("stats")) core.games().gui().openDetailedStats(player);
                 else if (action.equals("reload")) {
                     if (!sender.hasPermission("casino.reload")) {
@@ -163,16 +179,14 @@ public final class SpongeBootstrap {
                 else if (action.equals("top") || action.equals("leaderboard")) {
                     core.games().leaderboards().open(player, args.length > 1 ? args[1].toLowerCase(java.util.Locale.ROOT) : "money");
                 } else if (action.equals("menu") || action.equals("open")) core.games().gui().openMainMenu(player);
-                else sender.sendMessage("&eUsage: /casino [menu|balance|wheel|daily|top|stats|reload]");
+                else sender.sendMessage("&eUsage: /casino [menu|balance|wheel|daily|mines|dice|top|stats|reload]");
                 return true;
             }
             @Override public List<String> complete(CasinoSender sender, String[] args) {
-                if (args.length <= 1) return Arrays.asList("menu", "balance", "wheel", "daily", "top", "stats", "reload", "setup");
-                if (args.length == 2 && args[0].equalsIgnoreCase("setup")) return Arrays.asList("lang", "eco", "reset");
-                if (args.length == 3 && args[0].equalsIgnoreCase("setup") && args[1].equalsIgnoreCase("lang"))
-                    return Arrays.asList("en", "ru", "de", "fr", "tr", "pl", "pt_br");
+                if (args.length <= 1) return Arrays.asList("menu", "balance", "wheel", "daily", "mines", "dice", "top", "stats", "reload", "setup");
+                if (args.length == 2 && args[0].equalsIgnoreCase("setup")) return Arrays.asList("eco", "reset");
                 if (args.length == 3 && args[0].equalsIgnoreCase("setup") && args[1].equalsIgnoreCase("eco"))
-                    return Arrays.asList("vault", "item");
+                    return Arrays.asList("vault", "item", "auto");
                 return Collections.emptyList();
             }
         });
@@ -213,30 +227,25 @@ public final class SpongeBootstrap {
             showSetup(sender, 0);
             return true;
         }
-        if (args.length < 3) { showSetup(sender, part.equals("eco") ? 1 : 0); return true; }
+        if (args.length < 3) { showSetup(sender, 0); return true; }
         if (part.equals("lang")) {
-            String language = args[2].toLowerCase(java.util.Locale.ROOT);
-            if (!Arrays.asList("en", "ru", "de", "fr", "tr", "pl", "pt_br").contains(language)) {
-                sender.sendMessage("&cUnknown language. Use: en, ru, de, fr, tr, pl, pt_br");
-                return true;
-            }
-            writeRootConfigValue("lang", language);
-            core.reload();
-            sender.sendMessage("&aLanguage selected: " + language.toUpperCase(java.util.Locale.ROOT));
-            showSetup(sender, 1);
+            sender.sendMessage("&7Language is selected automatically from the player's client (lang: auto).");
+            showSetup(sender, 0);
             return true;
         }
         if (part.equals("eco")) {
             String mode = args[2].toUpperCase(java.util.Locale.ROOT);
-            if (!mode.equals("VAULT") && !mode.equals("ITEM")) {
-                sender.sendMessage("&cUnknown economy. Use VAULT or ITEM.");
+            if (!mode.equals("VAULT") && !mode.equals("ITEM") && !mode.equals("AUTO")) {
+                sender.sendMessage("&cUnknown economy. Use VAULT, ITEM or AUTO.");
                 return true;
             }
             writeConfigValue("economy-mode", mode);
             writeConfigValue("is-configured", "true");
+            writeRootConfigValue("lang", "auto");
             core.reload();
             configureEconomy();
-            sender.sendMessage("&aSetupWizard completed. Economy: " + mode);
+            sender.sendMessage("&aSetup completed. Economy: " + mode);
+            sender.sendMessage("&7Language: automatic (from player client).");
             return true;
         }
         showSetup(sender, 0);
@@ -246,16 +255,10 @@ public final class SpongeBootstrap {
     private void showSetup(CasinoSender sender, int step) {
         sender.sendMessage("&6=============================================");
         sender.sendMessage("&e&lCasinoRoulette SetupWizard");
-        if (step <= 0) {
-            sender.sendMessage("&bStep 1: choose language");
-            sender.sendMessage("&7/casino setup lang <en|ru|de|fr|tr|pl|pt_br>");
-        } else if (step == 1) {
-            sender.sendMessage("&bStep 2: choose Sponge currency");
-            sender.sendMessage("&7/casino setup eco <vault|item>");
-            sender.sendMessage("&8VAULT = built-in Sponge economy, ITEM = inventory item");
-        } else {
-            sender.sendMessage("&aPlugin is configured. Use /casino setup reset to restart wizard.");
-        }
+        sender.sendMessage("&7Language is selected automatically from the player's client.");
+        sender.sendMessage("&bChoose Sponge currency system:");
+        sender.sendMessage("&7/casino setup eco <vault|item|auto>");
+        sender.sendMessage("&8VAULT = built-in Sponge economy, ITEM = inventory item, AUTO = detect");
         sender.sendMessage("&6=============================================");
     }
 

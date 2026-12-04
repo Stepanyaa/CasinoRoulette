@@ -1,7 +1,7 @@
 # CasinoRoulette language file (pl)
 # Auto-generated - full translations
 
-config-version: 1.3.0
+config-version: 1.4.0
 common:
   time_short: '%hours%godz %minutes%min'
   back: '&cWstecz'
@@ -26,13 +26,39 @@ gui:
     stats: Statystyki
     slots: Automat
     crash: Crash
+    mines: Miny
+    dice: Kości
     leaderboards: Rankingi
     wheel: Koło fortuny
     daily: Darmowe koło fortuny
+    games: 'Kasyno: Gry'
+
   main:
     play_roulette: '&a&lZAGRAJ W RULETKĘ'
     slots: '&c&lAUTOMATY'
     crash: '&c&lCRASH'
+    mines: '&b&lMINY'
+    dice: '&e&lKOŚCI'
+    games: '&6&lGRY'
+    games_lore:
+    - '&7Ruletka, Koło, Sloty i Crash'
+    - '&7Miny, Kości i darmowe koło fortuny'
+    roulette_lore:
+    - '&7Klasyczna ruletka'
+    - '&7Stawiaj na liczby, kolory i tuziny'
+    wheel_lore:
+    - '&7Zakręć kołem po nagrody'
+    daily_lore:
+    - '&7Darmowy spin raz dziennie'
+    slots_lore:
+    - '&7Klasyczny automat'
+    crash_lore:
+    - '&7Wypłać zanim spadnie'
+    mines_lore:
+    - '&7Odkrywaj bezpieczne pola, unikaj min'
+    - '&7Wypłacaj w każdej chwili'
+    dice_lore:
+    - '&7Zgadnij powyżej/poniżej/dokładnie'
     stats: '&bStatystyki'
     exchange: '&eWymiana'
     wheel: '&6&lKOŁO FORTUNY'
@@ -78,6 +104,8 @@ gui:
     doz3: '&63. tuzin'
     your_chips: '&6Żetony: %amount%'
     history: '&bHistoria: %history%'
+    hot: '&cGorące: %numbers%'
+    cold: '&bZimne: %numbers%'
   stats:
     title_item: '&6Statystyki'
     wins: '&eWygrane: %amount%'
@@ -85,6 +113,9 @@ gui:
     rounds: '&eRozegrane rundy: %amount%'
     won: '&aŁącznie wygrane: %amount% żetonów'
     lost: '&cŁącznie przegrane: %amount% żetonów'
+    win_rate: '&bSkuteczność: %amount%%'
+    biggest_win: '&6Największa wygrana: %amount%'
+    biggest_loss: '&cNajwiększa przegrana: %amount%'
   slots:
     spin: '&6ZAKRĘĆ!'
     spinning: '&cKRĘCENIE...'
@@ -99,6 +130,9 @@ gui:
     click_secure: '&8Kliknij, aby zabezpieczyć'
     already_claimed: '&cJuż wypłacono'
     no_bet: '&7Brak zakładu'
+    auto_cashout: '&eAuto wypłata: %value%'
+    auto_off: '&cWył.'
+    auto_cashout_lore: '&7LPM +0,10x | PPM -0,10x | Shift: ±1,0x'
   daily:
     pointer: '&e&lNagroda'
     pointer_lore: '&7Tutaj zatrzyma się koło'
@@ -126,6 +160,64 @@ gui:
       yellow: Żółty
       blue: Niebieski
       red: Czerwony
+  mines:
+    help_name: '&e&lJak grać'
+    help_lore:
+    - '&71. Ustaw liczbę min (LPM/PPM)'
+    - '&7  i stawkę (LPM/PPM, Shift = x10)'
+    - '&72. Naciśnij START, aby postawić'
+    - '&73. Klikaj pola, aby je odkryć'
+    - '&74. Unikaj min — wypłacaj w każdej chwili'
+    - '&7   przy aktualnym mnożniku'
+    mine_lore:
+    - '&7LPM: +1 mina'
+    - '&7PPM: -1 mina'
+    - '&7Więcej min = wyższy mnożnik'
+    title: '&6&lMINY'
+    active: '&6Runda min trwa'
+    progress: '&7Bezpieczne pola: %opened%'
+    instructions: '&7Ustaw stawkę i liczbę min, a następnie rozpocznij'
+    mine_down: '&c- Mina'
+    mine_count: '&eMiny: %count%'
+    mine_up: '&a+ Mina'
+    bet_down: '&c- Stawka'
+    bet_up: '&a+ Stawka'
+    start: '&a&lROZPOCZNIJ'
+    started: '&7Runda rozpoczęta'
+    start_disabled: '&7Najpierw zakończ obecną rundę'
+    start_lore: '&7Kliknij, aby postawić stawkę'
+    mine_revealed: '&cMina'
+    safe_revealed: '&aBezpieczne'
+    balance: '&6Żetony: %amount%'
+    cashout: '&a&lWYPŁAĆ'
+    cashout_lore: '&7Wypłata: %payout% (x%multiplier%)'
+    cashout_unavailable: '&7Najpierw odkryj bezpieczne pole'
+    round_over: '&cKoniec rundy'
+  dice:
+    help_name: '&e&lJak grać w Kości'
+    help_lore:
+    - '&7Rzuć liczbą od 1 do 100.'
+    - '&7Wybierz tryb: POWYŻEJ / PONIŻEJ / DOKŁADNIE'
+    - '&7i liczbę docelową.'
+    - '&7Wyższe ryzyko = wyższa wypłata.'
+    - '&7Przykład: POWYŻEJ 50 wygrywa na 51-100.'
+    bet_lore: '&7LPM + | PPM -'
+    mode: '&eTryb: %mode%'
+    mode_lore: '&7Kliknij, aby zmienić typ prognozy'
+    target: '&eCel: %target%'
+    target_lore: '&7LPM + | PPM -'
+    roll: '&a&lRZUĆ KOSTKĄ'
+    roll_lore: '&7Wylosuj liczbę od 1 do 100'
+    last_result: '&eOstatni wynik: &f%result% &7- %status%'
+    no_result: '&7Brak rzutów'
+    win: '&aWYGRANA'
+    loss: '&cPRZEGRANA'
+    balance: '&6Żetony: %amount%'
+    modes:
+      over: 'Powyżej'
+      under: 'Poniżej'
+      exact: 'Dokładnie'
+
 messages:
   prefix: '&7[&6Kasyno&7] '
   reload_success: '&aPrzeładowano!'
@@ -182,7 +274,12 @@ messages:
     separator: '&6============================================='
     wizard_title: '&e[ CasinoRoulette — Konfiguracja ]'
     wizard_subtitle: '&fSkonfigurujmy plugin!'
+    lang_auto_applied: '&eJęzyk: automatyczny (z klienta gracza)'
+    lang_auto_info: '&7Język jest wybierany automatycznie z klienta gracza.'
+    step_economy: '&bWybierz system waluty serwera:'
     auto_done: '&a[CasinoRoulette] &7Konfiguracja zakończona automatycznie. Ekonomia: &f%mode%'
+    invalid_economy: '&cNieznany tryb ekonomii. Użyj vault, playerpoints, item, internal lub auto.'
+    economy_unavailable: '&cWybrany dostawca ekonomii jest niedostępny. Sprawdź, czy wymagany plugin jest zainstalowany i włączony.'
     step1: '&bKrok 1: wybierz język pluginu:'
     step2: '&bKrok 2: wybierz system waluty serwera:'
     already_configured: '&cPlugin jest już skonfigurowany!'
@@ -203,6 +300,7 @@ messages:
     eco_item: '&6&l[ Waluta przedmiotowa ]'
     eco_playerpoints: '&a&l[ PlayerPoints ]'
     eco_playerpoints_disabled: '&7&l[ PlayerPoints ]'
+    eco_internal: '&d&l[ Wewnętrzna ekonomia ]'
     eco_auto: '&b&l[ AUTO ]'
     language:
       en: '&a&l[ English ]'
@@ -212,6 +310,9 @@ messages:
       tr: '&6&l[ Türkçe ]'
       pl: '&f&l[ Polski ]'
       pt_br: '&a&l[ Português BR ]'
+      es: '&6&l[ Español ]'
+      it: '&b&l[ Italiano ]'
+      uk: '&e&l[ Українська ]'
   update:
     available: '&6[CasinoRoulette] &eDostępna aktualizacja: &f%version%'
     download: '&7Pobierz: &bhttps://modrinth.com/plugin/casinoroulette'
@@ -222,6 +323,14 @@ messages:
       version: '║  Nowa wersja: %version%               '
       link: '║  Download: https://modrinth.com/plugin/casinoroulette '
       bottom: ╚══════════════════════════════════╝
+  mines:
+    started: '&aRunda Mines rozpoczęta. Odkrywaj bezpieczne pola i wypłać wygraną.'
+    hit: '&cTrafiłeś na minę. Koniec rundy.'
+    safe: '&aBezpiecznie! Wypłata: %payout% (x%multiplier%).'
+    cashed_out: '&6Wypłacono %payout% przy x%multiplier%!'
+  dice:
+    win: '&aWylosowano %result%! Wypłata: %payout% (x%multiplier%).'
+    loss: '&cWylosowano %result%. Prognoza była błędna.'
 words:
   color:
     red: Czerwone

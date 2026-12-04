@@ -323,4 +323,21 @@ final class SpongeCasinoPlayer extends SpongeCasinoSender implements CasinoPlaye
         }
         CasinoScheduler.run(task);
     }
+
+    @Override
+    public String locale() {
+        try {
+            Object locale = SpongeReflection.method(subject.getClass(), "locale").invoke(subject);
+            if (locale == null) {
+                locale = SpongeReflection.method(subject.getClass(), "getLocale").invoke(subject);
+            }
+            if (locale != null) {
+                String tag = String.valueOf(locale).toLowerCase(java.util.Locale.ROOT).replace("-", "_");
+                if (tag.startsWith("pt_br")) return "pt_br";
+                if (tag.length() >= 2) return tag.substring(0, 2);
+            }
+        } catch (Throwable ignored) {
+        }
+        return "en";
+    }
 }

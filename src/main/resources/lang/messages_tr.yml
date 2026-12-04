@@ -1,7 +1,7 @@
 # CasinoRoulette language file (tr)
 # Auto-generated - full translations
 
-config-version: 1.3.0
+config-version: 1.4.0
 common:
   time_short: '%hours%sa %minutes%dk'
   back: '&cGeri'
@@ -26,13 +26,39 @@ gui:
     stats: İstatistikler
     slots: Slot Makinesi
     crash: Crash
+    mines: Mayınlar
+    dice: Zarlar
     leaderboards: Sıralamalar
     wheel: Şans Çarkı
     daily: Ücretsiz Çark
+    games: 'Casino: Oyunlar'
+
   main:
     play_roulette: '&a&lRULET OYNA'
     slots: '&c&lSLOTLAR'
     crash: '&c&lCRASH'
+    mines: '&b&lMAYINLAR'
+    dice: '&e&lZARLAR'
+    games: '&6&lOYUNLAR'
+    games_lore:
+    - '&7Rulet, Çark, Slot ve Crash'
+    - '&7Mayın, Zar ve ücretsiz günlük çark'
+    roulette_lore:
+    - '&7Klasik rulet'
+    - '&7Sayı, renk ve düzinelere bahis'
+    wheel_lore:
+    - '&7Ödüller için çarkı çevir'
+    daily_lore:
+    - '&7Günde bir ücretsiz çevirme'
+    slots_lore:
+    - '&7Klasik slot makinesi'
+    crash_lore:
+    - '&7Çökmeden önce nakde çevir'
+    mines_lore:
+    - '&7Güvenli kareleri aç, mayınlardan kaç'
+    - '&7İstediğin zaman nakde çevir'
+    dice_lore:
+    - '&7Üst/alt/tam tahmin et'
     stats: '&bİstatistikler'
     exchange: '&eTakas'
     wheel: '&6&lŞANS ÇARKI'
@@ -78,6 +104,8 @@ gui:
     doz3: '&63. düzine'
     your_chips: '&6Jeton: %amount%'
     history: '&bGeçmiş: %history%'
+    hot: '&cSıcak: %numbers%'
+    cold: '&bSoğuk: %numbers%'
   stats:
     title_item: '&6İstatistikler'
     wins: '&eGaliplik: %amount%'
@@ -85,6 +113,9 @@ gui:
     rounds: '&eOynanan tur: %amount%'
     won: '&aToplam kazanç: %amount% jeton'
     lost: '&cToplam kayıp: %amount% jeton'
+    win_rate: '&bKazanma oranı: %amount%%'
+    biggest_win: '&6En büyük kazanç: %amount%'
+    biggest_loss: '&cEn büyük kayıp: %amount%'
   slots:
     spin: '&6ÇEVİR!'
     spinning: '&cÇEVRİLİYOR...'
@@ -99,6 +130,9 @@ gui:
     click_secure: '&8Almak için tıkla'
     already_claimed: '&cZaten çekildi'
     no_bet: '&7Bahis yok'
+    auto_cashout: '&eOtomatik ödeme: %value%'
+    auto_off: '&cKapalı'
+    auto_cashout_lore: '&7Sol tık +0,10x | sağ tık -0,10x | Shift: ±1,0x'
   daily:
     pointer: '&e&lÖdül'
     pointer_lore: '&7Çark burada durur'
@@ -126,6 +160,64 @@ gui:
       yellow: Sarı
       blue: Mavi
       red: Kırmızı
+  mines:
+    help_name: '&e&lNasıl oynanır'
+    help_lore:
+    - '&71. Mayın sayısını ayarla (sol/sağ tık)'
+    - '&7  ve bahsi (sol/sağ tık, Shift = x10)'
+    - '&72. Bahis koymak için START''a bas'
+    - '&73. Açmak için karelere tıkla'
+    - '&74. Mayınlardan kaç — istediğin zaman'
+    - '&7   mevcut çarpanla nakde çevir'
+    mine_lore:
+    - '&7Sol tık: +1 mayın'
+    - '&7Sağ tık: -1 mayın'
+    - '&7Daha fazla mayın = daha yüksek çarpan'
+    title: '&6&lMAYINLAR'
+    active: '&6Mayın turu devam ediyor'
+    progress: '&7Güvenli kareler: %opened%'
+    instructions: '&7Bahsi ve mayın sayısını ayarla, sonra başlat'
+    mine_down: '&c- Mayın'
+    mine_count: '&eMayın: %count%'
+    mine_up: '&a+ Mayın'
+    bet_down: '&c- Bahis'
+    bet_up: '&a+ Bahis'
+    start: '&a&lTURU BAŞLAT'
+    started: '&7Tur başladı'
+    start_disabled: '&7Önce mevcut turu bitir'
+    start_lore: '&7Bahis yapmak için tıkla'
+    mine_revealed: '&cMayın'
+    safe_revealed: '&aGüvenli'
+    balance: '&6Fiş: %amount%'
+    cashout: '&a&lKAZANCI AL'
+    cashout_lore: '&7Ödeme: %payout% (x%multiplier%)'
+    cashout_unavailable: '&7Önce güvenli bir kare aç'
+    round_over: '&cTur sona erdi'
+  dice:
+    help_name: '&e&lZar nasıl oynanır'
+    help_lore:
+    - '&71 ile 100 arasında bir sayı at.'
+    - '&7Mod seç: ÜST / ALT / TAM'
+    - '&7ve hedef sayıyı belirle.'
+    - '&7Daha yüksek risk = daha yüksek ödeme.'
+    - '&7Örnek: ÜST 50, 51-100''de kazanır.'
+    bet_lore: '&7Sol tık + | Sağ tık -'
+    mode: '&eMod: %mode%'
+    mode_lore: '&7Tahmini değiştirmek için tıkla'
+    target: '&eHedef: %target%'
+    target_lore: '&7Sol tık + | Sağ tık -'
+    roll: '&a&lZAR AT'
+    roll_lore: '&71 ile 100 arasında sonuç'
+    last_result: '&eSon atış: &f%result% &7- %status%'
+    no_result: '&7Henüz atış yok'
+    win: '&aKAZANÇ'
+    loss: '&cKAYIP'
+    balance: '&6Fiş: %amount%'
+    modes:
+      over: 'Üstünde'
+      under: 'Altında'
+      exact: 'Tam'
+
 messages:
   prefix: '&7[&6Casino&7] '
   reload_success: '&aYeniden yüklendi!'
@@ -182,7 +274,12 @@ messages:
     separator: '&6============================================='
     wizard_title: '&e[ CasinoRoulette — Kurulum ]'
     wizard_subtitle: '&fEklentiyi ayarlayalım!'
+    lang_auto_applied: '&eDil: otomatik (oyuncu istemcisinden)'
+    lang_auto_info: '&7Dil, oyuncunun istemcisinden otomatik seçilir.'
+    step_economy: '&bSunucu para sistemini seçin:'
     auto_done: '&a[CasinoRoulette] &7Kurulum otomatik tamamlandı. Ekonomi: &f%mode%'
+    invalid_economy: '&cBilinmeyen ekonomi modu. vault, playerpoints, item, internal veya auto kullanın.'
+    economy_unavailable: '&cSeçilen ekonomi sağlayıcısı kullanılamıyor. Gerekli eklentinin kurulu ve etkin olduğunu kontrol edin.'
     step1: '&bAdım 1: eklenti dilini seç:'
     step2: '&bAdım 2: sunucu para sistemini seç:'
     already_configured: '&cEklenti zaten yapılandırılmış!'
@@ -203,6 +300,7 @@ messages:
     eco_item: '&6&l[ Eşya Parası ]'
     eco_playerpoints: '&a&l[ PlayerPoints ]'
     eco_playerpoints_disabled: '&7&l[ PlayerPoints ]'
+    eco_internal: '&d&l[ Dahili Ekonomi ]'
     eco_auto: '&b&l[ AUTO ]'
     language:
       en: '&a&l[ English ]'
@@ -212,6 +310,9 @@ messages:
       tr: '&6&l[ Türkçe ]'
       pl: '&f&l[ Polski ]'
       pt_br: '&a&l[ Português BR ]'
+      es: '&6&l[ Español ]'
+      it: '&b&l[ Italiano ]'
+      uk: '&e&l[ Українська ]'
   update:
     available: '&6[CasinoRoulette] &eBir güncelleme mevcut: &f%version%'
     download: '&7İndir: &bhttps://modrinth.com/plugin/casinoroulette'
@@ -222,6 +323,14 @@ messages:
       version: '║  Yeni sürüm: %version%                '
       link: '║  Download: https://modrinth.com/plugin/casinoroulette '
       bottom: ╚══════════════════════════════════╝
+  mines:
+    started: '&aMayın turu başladı. Güvenli kareleri açın ve kazancı alın.'
+    hit: '&cBir mayın buldunuz. Tur bitti.'
+    safe: '&aGüvenli! Ödeme: %payout% (x%multiplier%).'
+    cashed_out: '&6x%multiplier% ile %payout% alındı!'
+  dice:
+    win: '&a%result% geldi! Ödeme: %payout% (x%multiplier%).'
+    loss: '&c%result% geldi. Tahmininiz yanlış.'
 words:
   color:
     red: Kırmızı

@@ -205,4 +205,22 @@ public final class BukkitCasinoPlayer extends BukkitCasinoSender implements Casi
         }
         task.run();
     }
+
+    @Override
+    public String locale() {
+        try {
+            Object loc = player.getLocale();
+            if (loc instanceof Locale) {
+                String tag = ((Locale) loc).toLanguageTag().toLowerCase(Locale.ROOT).replace("-", "_");
+                if (tag.startsWith("pt_br") || tag.equals("pt_br")) return "pt_br";
+                if (tag.length() >= 2) return tag.substring(0, 2);
+            } else if (loc != null) {
+                String tag = String.valueOf(loc).toLowerCase(Locale.ROOT).replace("-", "_");
+                if (tag.startsWith("pt_br")) return "pt_br";
+                if (tag.length() >= 2) return tag.substring(0, 2);
+            }
+        } catch (Throwable ignored) {
+        }
+        return "en";
+    }
 }

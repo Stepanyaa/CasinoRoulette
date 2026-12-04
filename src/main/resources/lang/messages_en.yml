@@ -1,7 +1,7 @@
 # CasinoRoulette language file (en)
 # Auto-generated - full translations
 
-config-version: 1.3.0
+config-version: 1.4.0
 common:
   time_short: '%hours%h %minutes%m'
   back: '&cBack'
@@ -26,13 +26,40 @@ gui:
     stats: Statistics
     slots: Slot Machine
     crash: Crash
+    mines: Mines
+    dice: Dice
     leaderboards: Leaderboards
     wheel: Fortune Wheel
     daily: Free Fortune Wheel
+    games: 'Casino: Games'
+
   main:
     play_roulette: '&a&lPLAY ROULETTE'
     slots: '&c&lSLOTS'
     crash: '&c&lCRASH'
+    mines: '&b&lMINES'
+    dice: '&e&lDICE'
+    games: '&6&lGAMES'
+    games_lore:
+    - '&7Roulette, Wheel, Slots, Crash'
+    - '&7Mines, Dice and Free Fortune Wheel'
+    roulette_lore:
+    - '&7Classic roulette table'
+    - '&7Bet on numbers, colors and dozens'
+    wheel_lore:
+    - '&7Spin the wheel for prizes'
+    daily_lore:
+    - '&7Free spin once per day'
+    slots_lore:
+    - '&7Classic slot machine'
+    crash_lore:
+    - '&7Cash out before it crashes'
+    mines_lore:
+    - '&7Reveal safe tiles, avoid mines'
+    - '&7Cash out anytime'
+    dice_lore:
+    - '&7Guess over/under/exact number'
+
     stats: '&bStatistics'
     exchange: '&eExchange'
     wheel: '&6&lFORTUNE WHEEL'
@@ -78,6 +105,8 @@ gui:
     doz3: '&63rd Dozen'
     your_chips: '&6Chips: %amount%'
     history: '&bHistory: %history%'
+    hot: '&cHot: %numbers%'
+    cold: '&bCold: %numbers%'
   stats:
     title_item: '&6Statistics'
     wins: '&eWins: %amount%'
@@ -85,6 +114,9 @@ gui:
     rounds: '&eRounds Played: %amount%'
     won: '&aTotal Won: %amount% chips'
     lost: '&cTotal Lost: %amount% chips'
+    win_rate: '&bWin rate: %amount%%'
+    biggest_win: '&6Biggest win: %amount%'
+    biggest_loss: '&cBiggest loss: %amount%'
   slots:
     spin: '&6SPIN!'
     spinning: '&cSPINNING...'
@@ -99,6 +131,9 @@ gui:
     click_secure: '&8Click to secure'
     already_claimed: '&cAlready Cashed Out'
     no_bet: '&7No Bet'
+    auto_cashout: '&eAuto cashout: %value%'
+    auto_off: '&cOff'
+    auto_cashout_lore: '&7Left click +0.10x | Right click -0.10x | Shift: ±1.0x'
   daily:
     pointer: '&e&lPrize'
     pointer_lore: '&7The wheel stops here'
@@ -126,6 +161,64 @@ gui:
       yellow: Yellow
       blue: Blue
       red: Red
+  mines:
+    help_name: '&e&lHow to play'
+    help_lore:
+    - '&71. Set number of mines (LMB/RMB)'
+    - '&7  and your bet (LMB/RMB, Shift = x10)'
+    - '&72. Press START to place the bet'
+    - '&73. Click tiles to reveal them'
+    - '&74. Avoid mines — cash out anytime'
+    - '&7   for the current multiplier'
+    mine_lore:
+    - '&7Left click: +1 mine'
+    - '&7Right click: -1 mine'
+    - '&7More mines = higher multiplier'
+    title: '&6&lMINES'
+    active: '&6Mines round in progress'
+    progress: '&7Safe tiles: %opened%'
+    instructions: '&7Set your bet and mine count, then start'
+    mine_down: '&c- Mine'
+    mine_count: '&eMines: %count%'
+    mine_up: '&a+ Mine'
+    bet_down: '&c- Bet'
+    bet_up: '&a+ Bet'
+    start: '&a&lSTART ROUND'
+    started: '&7Round started'
+    start_disabled: '&7Finish the current round first'
+    start_lore: '&7Click to place your bet'
+    mine_revealed: '&cMine'
+    safe_revealed: '&aSafe'
+    balance: '&6Chips: %amount%'
+    cashout: '&a&lCASH OUT'
+    cashout_lore: '&7Payout: %payout% (x%multiplier%)'
+    cashout_unavailable: '&7Reveal a safe tile first'
+    round_over: '&cRound over'
+  dice:
+    help_name: '&e&lHow to play Dice'
+    help_lore:
+    - '&7Roll a number from 1 to 100.'
+    - '&7Choose mode: OVER / UNDER / EXACT'
+    - '&7and set the target number.'
+    - '&7Higher risk = higher payout.'
+    - '&7Example: OVER 50 wins on 51-100.'
+    bet_lore: '&7Left click + | Right click -'
+    mode: '&eMode: %mode%'
+    mode_lore: '&7Click to switch prediction'
+    target: '&eTarget: %target%'
+    target_lore: '&7Left click + | Right click -'
+    roll: '&a&lROLL DICE'
+    roll_lore: '&7Roll from 1 to 100'
+    last_result: '&eLast roll: &f%result% &7- %status%'
+    no_result: '&7No rolls yet'
+    win: '&aWIN'
+    loss: '&cLOSS'
+    balance: '&6Chips: %amount%'
+    modes:
+      over: 'Over'
+      under: 'Under'
+      exact: 'Exact'
+
 messages:
   prefix: '&7[&6Casino&7] '
   reload_success: '&aReloaded!'
@@ -182,7 +275,12 @@ messages:
     separator: '&6============================================='
     wizard_title: '&e[ CasinoRoulette — Setup ]'
     wizard_subtitle: '&fLet''s configure the plugin!'
+    lang_auto_applied: '&eLanguage: automatic (from player client)'
+    lang_auto_info: '&7Language is selected automatically from the player''s client.'
+    step_economy: '&bChoose the server currency system:'
     auto_done: '&a[CasinoRoulette] &7Setup completed automatically. Economy: &f%mode%'
+    invalid_economy: '&cUnknown economy mode. Use vault, playerpoints, item, internal or auto.'
+    economy_unavailable: '&cThe selected economy provider is unavailable. Check that the required plugin is installed and enabled.'
     step1: '&bStep 1: choose the plugin language:'
     step2: '&bStep 2: choose the server currency system:'
     already_configured: '&cPlugin is already configured!'
@@ -203,6 +301,7 @@ messages:
     eco_item: '&6&l[ Item Currency ]'
     eco_playerpoints: '&a&l[ PlayerPoints ]'
     eco_playerpoints_disabled: '&7&l[ PlayerPoints ]'
+    eco_internal: '&d&l[ Internal Economy ]'
     eco_auto: '&b&l[ AUTO ]'
     language:
       en: '&a&l[ English ]'
@@ -212,6 +311,9 @@ messages:
       tr: '&6&l[ Türkçe ]'
       pl: '&f&l[ Polski ]'
       pt_br: '&a&l[ Português BR ]'
+      es: '&6&l[ Español ]'
+      it: '&b&l[ Italiano ]'
+      uk: '&e&l[ Українська ]'
   update:
     available: '&6[CasinoRoulette] &eAn update is available: &f%version%'
     download: '&7Download: &bhttps://modrinth.com/plugin/casinoroulette'
@@ -222,6 +324,14 @@ messages:
       version: '║  New version: %version%               '
       link: '║  Download: https://modrinth.com/plugin/casinoroulette '
       bottom: ╚══════════════════════════════════╝
+  mines:
+    started: '&aMines round started. Reveal safe tiles and cash out when ready.'
+    hit: '&cYou found a mine. The round is over.'
+    safe: '&aSafe tile! Cash out: %payout% (x%multiplier%).'
+    cashed_out: '&6Cashed out %payout% at x%multiplier%!'
+  dice:
+    win: '&aYou rolled %result%! Payout: %payout% (x%multiplier%).'
+    loss: '&cYou rolled %result%. Your prediction was incorrect.'
 words:
   color:
     red: Red

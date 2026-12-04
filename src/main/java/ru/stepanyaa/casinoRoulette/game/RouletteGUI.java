@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 public final class RouletteGUI {
 
     public static final String GUI_MAIN = "casino:menu";
+    public static final String GUI_GAMES = "casino:games";
     public static final String GUI_EXCHANGE = "casino:exchange";
     public static final String GUI_BUY = "casino:buy";
     public static final String GUI_SELL = "casino:sell";
@@ -28,15 +29,22 @@ public final class RouletteGUI {
     public static final String GUI_STATS = "casino:stats";
 
     private static final String[][] MAIN_MENU_BUTTONS = {
-            {"roulette", "roulette-slot", "20"},
-            {"wheel", "fortune-wheel-slot", "22"},
-            {"daily", "daily-casino-slot", "24"},
-            {"slots", "slots-slot", "29"},
+            {"games", "games-slot", "22"},
             {"leaderboards", "leaderboards-slot", "31"},
-            {"crash", "crash-slot", "33"},
             {"profile", "profile-slot", "45"},
             {"exchange", "exchange-slot", "49"},
             {"stats", "stats-slot", "53"},
+    };
+
+    private static final String[][] GAMES_MENU_BUTTONS = {
+            {"roulette", "roulette-slot", "10"},
+            {"wheel", "fortune-wheel-slot", "12"},
+            {"daily", "daily-casino-slot", "14"},
+            {"slots", "slots-slot", "20"},
+            {"crash", "crash-slot", "22"},
+            {"mines", "mines-slot", "24"},
+            {"dice", "dice-slot", "31"},
+            {"back", "back-slot", "49"},
     };
 
     private static final Set<Integer> RED_NUMBERS = new java.util.HashSet<>(Arrays.asList(
@@ -88,25 +96,9 @@ public final class RouletteGUI {
         Map<Integer, String> map = new LinkedHashMap<>();
         for (String[] button : MAIN_MENU_BUTTONS) {
             String action = button[0];
-            if (action.equals("wheel") && !ctx.config().getBoolean("features.fortune-wheel", true)) {
-                continue;
-            }
-            if (action.equals("daily") && !ctx.config().getBoolean("features.free-wheel", true)) {
-                continue;
-            }
             if (action.equals("leaderboards") && !ctx.config().getBoolean("features.leaderboards", true)) {
                 continue;
             }
-            if (action.equals("roulette") && !ctx.config().getBoolean("roulette.enabled", true)) {
-                continue;
-            }
-            if (action.equals("slots") && !ctx.config().getBoolean("slots.enabled", true)) {
-                continue;
-            }
-            if (action.equals("crash") && !ctx.config().getBoolean("crash.enabled", true)) {
-                continue;
-            }
-
             int fallback = Integer.parseInt(button[2]);
             int slot = ctx.config().getInt("main-menu.buttons." + button[1], fallback);
             if (slot < 0 || slot > 53) {
@@ -116,11 +108,24 @@ public final class RouletteGUI {
                 }
                 slot = fallback;
             }
-            String taken = map.get(slot);
-            if (taken != null) {
-                if (warnedMenuSlots.add(action)) {
-                    ctx.logger().warning("Main menu slot " + slot + " is used by both '" + taken
-                            + "' and '" + action + "'; '" + action + "' was skipped.");
+            if (map.containsKey(slot) && "leaderboards".equals(action)) {
+                int replacement = -1;
+                for (int candidate = 31; candidate >= 9; candidate--) {
+                    if (!map.containsKey(candidate)) {
+                        replacement = candidate;
+                        break;
+                    }
+                }
+                if (replacement >= 0) {
+                    ctx.logger().warning("main-menu slot conflict at " + slot
+                            + "; moved leaderboards to free slot " + replacement + ".");
+                    slot = replacement;
+                }
+            }
+            if (map.containsKey(slot)) {
+                if (warnedMenuSlots.add("dup-" + slot)) {
+                    ctx.logger().warning("main-menu slot conflict at " + slot + " between existing action"
+                            + " and '" + action + "'; '" + action + "' was skipped.");
                 }
                 continue;
             }
@@ -129,9 +134,46 @@ public final class RouletteGUI {
         return map;
     }
 
+    public Map<Integer, String> gamesMenuActions() {
+        Map<Integer, String> map = new LinkedHashMap<>();
+        for (String[] button : GAMES_MENU_BUTTONS) {
+            String action = button[0];
+            if (action.equals("roulette") && !ctx.config().getBoolean("roulette.enabled", true)) {
+                continue;
+            }
+            if (action.equals("wheel") && !ctx.config().getBoolean("features.fortune-wheel", true)) {
+                continue;
+            }
+            if (action.equals("daily") && !ctx.config().getBoolean("features.free-wheel", true)) {
+                continue;
+            }
+            if (action.equals("slots") && !ctx.config().getBoolean("slots.enabled", true)) {
+                continue;
+            }
+            if (action.equals("crash") && !ctx.config().getBoolean("crash.enabled", true)) {
+                continue;
+            }
+            if (action.equals("mines") && !ctx.config().getBoolean("mines.enabled", true)) {
+                continue;
+            }
+            if (action.equals("dice") && !ctx.config().getBoolean("dice.enabled", true)) {
+                continue;
+            }
+            int fallback = Integer.parseInt(button[2]);
+            int slot = ctx.config().getInt("games-menu.buttons." + button[1], fallback);
+            if (slot < 0 || slot > 53) {
+                slot = fallback;
+            }
+            if (!map.containsKey(slot)) {
+                map.put(slot, action);
+            }
+        }
+        return map;
+    }
+
     public void openMainMenu(CasinoPlayer player) {
         CasinoInventory screen = ctx.inventory(GUI_MAIN,
-                ctx.msg("gui.titles.main_menu", "Casino: Main Menu"), 54);
+                ctx.msg(player, "gui.titles.main_menu", "Casino: Main Menu"), 54);
         CasinoItem filler = ctx.item("BLACK_STAINED_GLASS_PANE", " ");
         for (int slot = 0; slot < 54; slot++) {
             screen.setItem(slot, filler);
@@ -142,27 +184,15 @@ public final class RouletteGUI {
         for (Map.Entry<Integer, String> entry : mainMenuActions().entrySet()) {
             int slot = entry.getKey();
             switch (entry.getValue()) {
-                case "roulette":
-                    screen.setItem(slot, ctx.item("DIAMOND",
-                            ctx.msg("gui.main.play_roulette", "&a&lPLAY ROULETTE")));
-                    break;
-                case "wheel":
-                    screen.setItem(slot, ctx.item("ORANGE_WOOL",
-                            ctx.msg("gui.main.wheel", "&6&lFortune Wheel")));
-                    break;
-                case "daily":
+                case "games":
                     screen.setItem(slot, ctx.item("CHEST",
-                            ctx.msg("gui.main.daily", "&a&lFREE FORTUNE WHEEL")));
-                    break;
-                case "slots":
-                    screen.setItem(slot, ctx.item("TNT", ctx.msg("gui.main.slots", "&c&lSLOTS")));
+                            ctx.msg("gui.main.games", "&6&lGAMES"),
+                            ctx.msgList("gui.main.games_lore",
+                                    java.util.Arrays.asList("&7Wheel, Slots, Crash, Mines, Dice", "&7and Free Fortune Wheel"))));
                     break;
                 case "leaderboards":
                     screen.setItem(slot, ctx.item("NETHER_STAR",
                             ctx.msg("gui.main.leaderboards", "&e&lLeaderboards")));
-                    break;
-                case "crash":
-                    screen.setItem(slot, ctx.item("FIRE_CHARGE", ctx.msg("gui.main.crash", "&c&lCRASH")));
                     break;
                 case "exchange":
                     screen.setItem(slot, ctx.item("GOLD_INGOT", ctx.msg("gui.main.exchange", "&eExchange")));
@@ -172,6 +202,73 @@ public final class RouletteGUI {
                     break;
                 case "profile":
                     screen.setItem(slot, profileHead(player));
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        screen.refresh();
+        player.openInventory(screen);
+        ctx.playMenu(player);
+    }
+
+    public void openGamesMenu(CasinoPlayer player) {
+        CasinoInventory screen = ctx.inventory(GUI_GAMES,
+                ctx.msg(player, "gui.titles.games", "Casino: Games"), 54);
+        CasinoItem filler = ctx.item("BLACK_STAINED_GLASS_PANE", " ");
+        for (int slot = 0; slot < 54; slot++) {
+            screen.setItem(slot, filler);
+        }
+
+        for (Map.Entry<Integer, String> entry : gamesMenuActions().entrySet()) {
+            int slot = entry.getKey();
+            switch (entry.getValue()) {
+                case "roulette":
+                    screen.setItem(slot, ctx.item("DIAMOND",
+                            ctx.msg("gui.main.play_roulette", "&a&lPLAY ROULETTE"),
+                            ctx.msgList("gui.main.roulette_lore",
+                                    java.util.Arrays.asList("&7Classic roulette table", "&7Bet on numbers, colors and dozens"))));
+                    break;
+                case "wheel":
+                    screen.setItem(slot, ctx.item("ORANGE_WOOL",
+                            ctx.msg("gui.main.wheel", "&6&lFORTUNE WHEEL"),
+                            ctx.msgList("gui.main.wheel_lore",
+                                    java.util.Arrays.asList("&7Spin the wheel for prizes"))));
+                    break;
+                case "daily":
+                    screen.setItem(slot, ctx.item("CHEST",
+                            ctx.msg("gui.main.daily", "&a&lFREE FORTUNE WHEEL"),
+                            ctx.msgList("gui.main.daily_lore",
+                                    java.util.Arrays.asList("&7Free spin once per day"))));
+                    break;
+                case "slots":
+                    screen.setItem(slot, ctx.item("TNT",
+                            ctx.msg("gui.main.slots", "&c&lSLOTS"),
+                            ctx.msgList("gui.main.slots_lore",
+                                    java.util.Arrays.asList("&7Classic slot machine"))));
+                    break;
+                case "crash":
+                    screen.setItem(slot, ctx.item("FIRE_CHARGE",
+                            ctx.msg("gui.main.crash", "&c&lCRASH"),
+                            ctx.msgList("gui.main.crash_lore",
+                                    java.util.Arrays.asList("&7Cash out before it crashes"))));
+                    break;
+                case "mines":
+                    screen.setItem(slot, ctx.item("DIAMOND_PICKAXE",
+                            ctx.msg("gui.main.mines", "&b&lMINES"),
+                            ctx.msgList("gui.main.mines_lore",
+                                    java.util.Arrays.asList("&7Reveal safe tiles, avoid mines", "&7Cash out anytime"))));
+                    break;
+                case "dice":
+                    screen.setItem(slot, ctx.item("PAPER",
+                            ctx.msg("gui.main.dice", "&e&lDICE"),
+                            ctx.msgList("gui.main.dice_lore",
+                                    java.util.Arrays.asList("&7Guess over/under/exact number"))));
+                    break;
+                case "back":
+                    screen.setItem(slot, ctx.item("ARROW",
+                            ctx.msg("common.back", "&cBack")));
                     break;
                 default:
                     break;
@@ -321,7 +418,7 @@ public final class RouletteGUI {
 
     private void handleBuyClick(CasinoPlayer player, int slot) {
         UUID uuid = player.uuid();
-        String prefix = ctx.messages().prefix();
+        String prefix = ctx.prefix();
 
         if (slot == 26) {
             openExchangeMenu(player);
@@ -358,7 +455,7 @@ public final class RouletteGUI {
 
     private void handleSellClick(CasinoPlayer player, int slot) {
         UUID uuid = player.uuid();
-        String prefix = ctx.messages().prefix();
+        String prefix = ctx.prefix();
 
         if (slot == 26) {
             openExchangeMenu(player);
@@ -417,6 +514,15 @@ public final class RouletteGUI {
     }
 
     public void updateTable(UUID uuid) {
+        CasinoPlayer viewer = ctx.player(uuid).orElse(null);
+        if (viewer == null) {
+            updateTableInternal(uuid);
+            return;
+        }
+        ctx.withLocale(viewer, () -> updateTableInternal(uuid));
+    }
+
+    private void updateTableInternal(UUID uuid) {
         CasinoInventory screen = tables.get(uuid);
         if (screen == null) {
             return;
@@ -439,6 +545,15 @@ public final class RouletteGUI {
             screen.setItem(4, ctx.item("REDSTONE_TORCH",
                     ctx.msg("gui.roulette.in_progress", "&cSPIN IN PROGRESS")));
         }
+
+        screen.setItem(8, CasinoItem.of("LIME_WOOL")
+                .name("&a&l0")
+                .lore(bets.containsKey("0")
+                        ? ctx.msg("gui.roulette.bet_placed", "&eBet: %amount%", "amount", ctx.formatNumber(bets.get("0")))
+                        : ctx.msg("gui.roulette.click_to_bet", "&7Click to bet %amount%", "amount", ctx.formatNumber(amount)))
+                .glowing(bets.containsKey("0"))
+                .hideAttributes(true)
+                .build());
 
         for (int number = 1; number <= 36; number++) {
             boolean red = isRed(number);
@@ -473,11 +588,14 @@ public final class RouletteGUI {
 
         StringBuilder history = new StringBuilder();
         for (Integer number : host.history()) {
-            history.append(isRed(number) ? "&c" : "&8").append(number).append(' ');
+            history.append(number == 0 ? "&a" : isRed(number) ? "&c" : "&8").append(number).append(' ');
         }
         screen.setItem(TABLE_HISTORY_SLOT, ctx.item("PAPER",
                 ctx.msg("gui.roulette.history", "&bHistory: %history%",
-                        "history", history.toString().trim())));
+                        "history", history.toString().trim()),
+                Arrays.asList(
+                        ctx.msg("gui.roulette.hot", "&cHot: %numbers%", "numbers", formatNumberList(hotNumbers())),
+                        ctx.msg("gui.roulette.cold", "&bCold: %numbers%", "numbers", formatNumberList(coldNumbers())))));
 
         screen.setItem(TABLE_BACK_SLOT, ctx.item("ARROW", ctx.msg("common.back", "&cBack")));
         screen.refresh();
@@ -505,8 +623,10 @@ public final class RouletteGUI {
     }
 
     private String betKeyFor(int slot) {
+        if (slot == 8) {
+            return "0";
+        }
         if (slot >= FIRST_NUMBER_SLOT && slot <= LAST_NUMBER_SLOT) {
-
             return String.valueOf(slot - FIRST_NUMBER_SLOT + 1);
         }
         switch (slot) {
@@ -525,11 +645,52 @@ public final class RouletteGUI {
         }
     }
 
+    private String formatNumberList(List<Integer> numbers) {
+        StringBuilder builder = new StringBuilder();
+        for (Integer number : numbers) {
+            if (builder.length() > 0) {
+                builder.append(", ");
+            }
+            builder.append(number == 0 ? "&a" : isRed(number) ? "&c" : "&8").append(number);
+        }
+        return builder.length() == 0 ? "-" : builder.toString();
+    }
+
+    private List<Integer> hotNumbers() {
+        return rankedNumbers(true);
+    }
+
+    private List<Integer> coldNumbers() {
+        return rankedNumbers(false);
+    }
+
+    private List<Integer> rankedNumbers(boolean hottest) {
+        if (host.history().isEmpty()) {
+            return Collections.emptyList();
+        }
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (int number = 0; number <= 36; number++) {
+            counts.put(number, 0);
+        }
+        for (Integer number : host.history()) {
+            counts.put(number, counts.getOrDefault(number, 0) + 1);
+        }
+        List<Integer> ranked = new java.util.ArrayList<>(counts.keySet());
+        ranked.sort((first, second) -> {
+            int compare = Integer.compare(counts.get(first), counts.get(second));
+            if (hottest) {
+                compare = -compare;
+            }
+            return compare != 0 ? compare : Integer.compare(first, second);
+        });
+        return ranked.subList(0, Math.min(3, ranked.size()));
+    }
+
     private void handleTableClick(CasinoEvents.InventoryClick event) {
         CasinoPlayer player = event.player();
         UUID uuid = player.uuid();
         int slot = event.slot();
-        String prefix = ctx.messages().prefix();
+        String prefix = ctx.prefix();
 
         if (slot == TABLE_BACK_SLOT) {
             player.closeInventory();
@@ -636,7 +797,13 @@ public final class RouletteGUI {
                         ctx.msg("gui.stats.won", "&aTotal won: %amount% chips",
                                 "amount", ctx.formatNumber(stats.totalWon)),
                         ctx.msg("gui.stats.lost", "&cTotal lost: %amount% chips",
-                                "amount", ctx.formatNumber(stats.totalLost)))));
+                                "amount", ctx.formatNumber(stats.totalLost)),
+                        ctx.msg("gui.stats.win_rate", "&bWin rate: %amount%%",
+                                "amount", stats.rounds <= 0 ? "0.0" : String.format(java.util.Locale.ROOT, "%.1f", stats.wins * 100.0D / stats.rounds)),
+                        ctx.msg("gui.stats.biggest_win", "&6Biggest win: %amount%",
+                                "amount", ctx.formatNumber(stats.biggestWin)),
+                        ctx.msg("gui.stats.biggest_loss", "&cBiggest loss: %amount%",
+                                "amount", ctx.formatNumber(stats.biggestLoss)))));
         screen.setItem(26, ctx.item("ARROW", ctx.msg("common.back", "&cBack")));
 
         screen.refresh();
@@ -652,6 +819,10 @@ public final class RouletteGUI {
 
         if (GUI_MAIN.equals(guiId)) {
             handleMainMenuClick(player, event.slot());
+            return;
+        }
+        if (GUI_GAMES.equals(guiId)) {
+            handleGamesMenuClick(player, event.slot());
             return;
         }
         if (GUI_EXCHANGE.equals(guiId)) {
@@ -694,6 +865,9 @@ public final class RouletteGUI {
             case "roulette":
                 openGameMenu(player);
                 break;
+            case "games":
+                openGamesMenu(player);
+                break;
             case "exchange":
                 openExchangeMenu(player);
                 break;
@@ -701,17 +875,39 @@ public final class RouletteGUI {
                 openDetailedStats(player);
                 break;
             case "profile":
-
                 break;
             default:
                 Consumer<CasinoPlayer> handler = actions.get(action);
                 if (handler != null) {
                     handler.accept(player);
                 } else {
-                    player.sendMessage(ctx.messages().prefix()
+                    player.sendMessage(ctx.prefix()
                             + ctx.msg("messages.game_disabled", "&cThis game is disabled."));
                 }
                 break;
+        }
+    }
+
+    private void handleGamesMenuClick(CasinoPlayer player, int slot) {
+        String action = gamesMenuActions().get(slot);
+        if (action == null) {
+            return;
+        }
+        ctx.playClick(player);
+        if ("back".equals(action)) {
+            openMainMenu(player);
+            return;
+        }
+        if ("roulette".equals(action)) {
+            openGameMenu(player);
+            return;
+        }
+        Consumer<CasinoPlayer> handler = actions.get(action);
+        if (handler != null) {
+            handler.accept(player);
+        } else {
+            player.sendMessage(ctx.prefix()
+                    + ctx.msg("messages.game_disabled", "&cThis game is disabled."));
         }
     }
 

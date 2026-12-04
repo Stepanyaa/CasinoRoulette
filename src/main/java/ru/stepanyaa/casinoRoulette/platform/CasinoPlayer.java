@@ -27,4 +27,6 @@ public interface CasinoPlayer extends CasinoSender {
     void sendTitle(String title, String subtitle, int fadeIn, int stay, int fadeOut);
 
     void runOwning(Runnable task);
+
+    String locale();
 }

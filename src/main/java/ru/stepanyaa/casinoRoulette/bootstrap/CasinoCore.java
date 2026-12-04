@@ -76,7 +76,7 @@ public final class CasinoCore {
     public void reload() {
         if (context != null) {
             context.reload();
-            messages.update(loadLanguage(context.config()));
+            loadAllLanguages(context.config());
         }
         if (games != null) {
             games.reload();
@@ -96,7 +96,8 @@ public final class CasinoCore {
         }
 
         YamlDocument config = YamlDocument.load(configs.file(GameContext.CONFIG));
-        this.messages = new Messages(loadLanguage(config));
+        this.messages = new Messages();
+        loadAllLanguages(config);
         this.context = new GameContext(adapter, configs, messages, chips, stats);
         this.games = new GameHub(context, host);
         this.games.start();
@@ -106,19 +107,23 @@ public final class CasinoCore {
         return games;
     }
 
-    private YamlDocument loadLanguage(YamlDocument config) {
-        String language = config.getString("lang", "en").trim().toLowerCase();
-        if (language.isEmpty()) {
-            language = "en";
+    private void loadAllLanguages(YamlDocument config) {
+        String configured = config.getString("lang", "auto");
+        configured = configured == null ? "auto"
+                : configured.trim().toLowerCase(java.util.Locale.ROOT).replace('-', '_');
+        if (configured.isEmpty() || "auto".equals(configured)) {
+            messages.setDefaultLang("en");
+        } else {
+            messages.setDefaultLang(configured);
         }
-        File file = installLanguage(language);
-        if (file == null || !file.isFile()) {
-            if (!"en".equals(language)) {
-                logger.warning("Unknown language '" + language + "' in config.yml, using English.");
+        String[] supported = {"en", "ru", "de", "fr", "tr", "pl", "pt_br", "es", "it", "uk"};
+        for (String language : supported) {
+            File file = installLanguage(language);
+            if (file != null && file.isFile()) {
+                messages.put(language, YamlDocument.load(file));
             }
-            file = installLanguage("en");
         }
-        return file == null ? YamlDocument.empty() : YamlDocument.load(file);
+        
     }
 
     private File installLanguage(String language) {

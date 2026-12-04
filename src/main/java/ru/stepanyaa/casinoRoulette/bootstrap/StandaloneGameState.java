@@ -180,6 +180,9 @@ public final class StandaloneGameState implements ChipsBank, StatsStore, Roulett
     }
 
     public void shutdown() {
+        if (games != null) {
+            games.shutdown();
+        }
         if (roundTask != null) {
             roundTask.cancel();
             roundTask = null;
@@ -444,7 +447,7 @@ public final class StandaloneGameState implements ChipsBank, StatsStore, Roulett
         final int winning = random.nextInt(37);
 
         history.addFirst(winning);
-        while (history.size() > 10) {
+        while (history.size() > 20) {
             history.removeLast();
         }
 
@@ -504,6 +507,7 @@ public final class StandaloneGameState implements ChipsBank, StatsStore, Roulett
             return 0;
         }
         int number = ctx.config().getInt("roulette.payouts.number", 36);
+        int zero = ctx.config().getInt("roulette.payouts.zero", 36);
         int colour = ctx.config().getInt("roulette.payouts.color", 2);
         int sector = ctx.config().getInt("roulette.payouts.sector", 3);
 
@@ -520,7 +524,11 @@ public final class StandaloneGameState implements ChipsBank, StatsStore, Roulett
                 return winning >= 25 && winning <= 36 ? sector : 0;
             default:
                 try {
-                    return Integer.parseInt(key) == winning ? number : 0;
+                    int selected = Integer.parseInt(key);
+                    if (selected != winning) {
+                        return 0;
+                    }
+                    return selected == 0 ? zero : number;
                 } catch (NumberFormatException notANumber) {
                     return 0;
                 }

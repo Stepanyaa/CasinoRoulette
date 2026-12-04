@@ -148,9 +148,7 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
         }
 
         if (!isConfigured) {
-            if (!checkAndAutoConfigure(null)) {
-                CasinoScheduler.delay(20L, this::sendSetupWizardToAdmins);
-            }
+            CasinoScheduler.delay(20L, this::sendSetupWizardToAdmins);
         }
         context.ready();
         getLogger().info("CasinoRoulette v" + getDescription().getVersion() + " enabled!");
@@ -158,6 +156,9 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
 
     @Override
     public void onDisable() {
+        if (games != null) {
+            games.shutdown();
+        }
         for (UUID uuid : activeBets.keySet()) {
             Map<String, Integer> bets = activeBets.get(uuid);
             int sum = bets.values().stream().mapToInt(Integer::intValue).sum();
@@ -202,56 +203,10 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
         CasinoScheduler.async(() -> biggestWin.put(joined, db.getStat(joined, "biggest_win")));
 
         if (!isConfigured && p.hasPermission("casino.admin")) {
-            CasinoScheduler.delayAtEntity(p, 20L, () -> {
-                if (!checkAndAutoConfigure(p)) {
-                    sendSetupMessage(p);
-                }
-            });
+            CasinoScheduler.delayAtEntity(p, 20L, () -> sendSetupMessage(p));
         }
     }
 
-    private boolean checkAndAutoConfigure(Player adminToNotify) {
-        if (isConfigured) return true;
-
-        boolean hasSpigot = false;
-        try {
-            Player.class.getMethod("spigot");
-            hasSpigot = true;
-        } catch (NoSuchMethodException ignored) {}
-
-        boolean pointsReady = getServer().getPluginManager().getPlugin("PlayerPoints") != null
-                && getServer().getPluginManager().isPluginEnabled("PlayerPoints");
-        boolean vaultReady = setupEconomy();
-        boolean ecoReady = pointsReady || vaultReady;
-        if (!ecoReady) {
-
-            return false;
-        }
-
-        if (pointsReady && (!vaultReady || ru.stepanyaa.casinoRoulette.platform.Platforms.isFolia())) {
-            economyMode = "PLAYERPOINTS";
-        } else if (vaultReady) {
-            economyMode = "VAULT";
-        }
-
-        isConfigured = true;
-        configManager.getConfig().set("settings.is-configured", true);
-        configManager.getConfig().set("settings.economy-mode", economyMode);
-        configManager.saveConfig();
-        if (adapter instanceof AbstractBukkitAdapter) {
-            ((AbstractBukkitAdapter) adapter).rebindEconomy();
-        }
-
-        String done = "CasinoRoulette configured automatically: economy mode " + economyMode
-                + (hasSpigot ? "" : " (plain-text setup messages: no Spigot chat API)");
-        getLogger().info(done);
-        if (adminToNotify != null && adminToNotify.isOnline()) {
-            adminToNotify.sendMessage(configManager.getMessage("messages.setup.auto_done",
-                    "&a[CasinoRoulette] &7Setup completed automatically. Economy: &f%mode%",
-                    "mode", economyMode));
-        }
-        return true;
-    }
 
     public void saveSpecificPlayer(UUID uuid) {
         int chips = playerChips.getOrDefault(uuid, 0);
@@ -316,7 +271,8 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
         if (adapter instanceof AbstractBukkitAdapter) {
             ((AbstractBukkitAdapter) adapter).rebindEconomy();
         }
-        if (games != null) games.reload();
+        if (core != null && core.context() != null) core.reload();
+        else if (games != null) games.reload();
     }
 
     private boolean setupPermissions() {
@@ -429,9 +385,70 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
         return provider.format(provider.balance(p.getUniqueId()));
     }
 
+    private void applyEconomySetup(CommandSender sender, String requestedMode) {
+        String mode = requestedMode.trim().toUpperCase(java.util.Locale.ROOT);
+        if (mode.equals("PLAYER_POINTS") || mode.equals("POINTS")) {
+            mode = "PLAYERPOINTS";
+        }
+
+        if (!Arrays.asList("VAULT", "PLAYERPOINTS", "ITEM", "AUTO", "INTERNAL").contains(mode)) {
+            sender.sendMessage(configManager.getMessage(
+                    sender instanceof Player ? (Player) sender : null,
+                    "messages.setup.invalid_economy", "&cUnknown economy mode. Use vault, playerpoints, item, auto or internal."));
+            return;
+        }
+        if (mode.equals("VAULT") && !setupEconomy()) {
+            sendEconomyUnavailable(sender);
+            return;
+        }
+        if (mode.equals("PLAYERPOINTS") && !isPlayerPointsAvailable()) {
+            sendEconomyUnavailable(sender);
+            return;
+        }
+
+        configManager.getConfig().set("settings.economy-mode", mode);
+        configManager.getConfig().set("settings.is-configured", true);
+        configManager.getConfig().set("lang", "auto");
+        configManager.saveConfig();
+        reloadConfig();
+        loadConfigValues();
+        isConfigured = true;
+
+        String completed = configManager.getMessage(
+                sender instanceof Player ? (Player) sender : null,
+                "messages.setup.completed_title", "&a[ Setup completed! ]");
+        String economy = configManager.getMessage(
+                sender instanceof Player ? (Player) sender : null,
+                "messages.setup.eco_applied", "&eCurrency mode: %eco%", "eco", mode);
+        sender.sendMessage(completed);
+        sender.sendMessage(economy);
+        sender.sendMessage(configManager.getMessage(
+                sender instanceof Player ? (Player) sender : null,
+                "messages.setup.change_hint", "&7You can change settings in config.yml."));
+    }
+
+    private void sendEconomyUnavailable(CommandSender sender) {
+        String message = configManager.getMessage(
+                sender instanceof Player ? (Player) sender : null,
+                "messages.setup.economy_unavailable",
+                "&cThe selected economy provider is not installed or is not available. Install and enable it, then try again.");
+        sender.sendMessage(message);
+        if (sender instanceof Player) {
+            sendSetupMessage((Player) sender);
+        }
+    }
+
+    public boolean isPlayerPointsAvailable() {
+        if (getServer().getPluginManager().getPlugin("PlayerPoints") == null
+                || !getServer().getPluginManager().isPluginEnabled("PlayerPoints")) {
+            return false;
+        }
+        return ru.stepanyaa.casinoRoulette.economy.PlayerPointsEconomyProvider
+                .tryCreate(getLogger()) != null;
+    }
+
     public void sendSetupWizardToAdmins() {
         if (isConfigured) return;
-        if (checkAndAutoConfigure(null)) return;
 
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.hasPermission("casino.admin")) sendSetupMessage(p);
@@ -468,35 +485,36 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
 
     private void simpleSetupMessage(Player p) {
         ConfigManager cm = this.configManager;
-        p.sendMessage(cm.getMessage("messages.setup.separator", "&6============================================="));
-        p.sendMessage(cm.getMessage("messages.setup.wizard_title", "&e[ CasinoRoulette Setup ]"));
-        p.sendMessage(cm.getMessage("messages.setup.wizard_subtitle", "&fLet's configure the plugin!"));
+        p.sendMessage(cm.getMessage(p, "messages.setup.separator", "&6============================================="));
+        p.sendMessage(cm.getMessage(p, "messages.setup.wizard_title", "&e[ CasinoRoulette Setup ]"));
+        p.sendMessage(cm.getMessage(p, "messages.setup.wizard_subtitle", "&fLet's configure the plugin!"));
         p.sendMessage("");
-        if (this.setupStep == 0) {
-            p.sendMessage(cm.getMessage("messages.setup.step1", "&bStep 1: choose the plugin language:"));
-            String[][] languages = {
-                    {"en", "setup.language.en"}, {"ru", "setup.language.ru"}, {"de", "setup.language.de"},
-                    {"fr", "setup.language.fr"}, {"tr", "setup.language.tr"}, {"pl", "setup.language.pl"}, {"pt_br", "setup.language.pt_br"}
-            };
-            for (String[] lang : languages) {
-                p.sendMessage(cm.getMessage("messages." + lang[1], "&e[ " + lang[0] + " ]") + " " +
-                        cm.getMessage("messages.setup.command_hint", "&7/casino setup %type% %value%", "type", "lang", "value", lang[0]));
-            }
-        } else if (this.setupStep == 1) {
-            p.sendMessage(cm.getMessage("messages.setup.step2", "&bStep 2: choose the server currency system:"));
-            boolean vaultInstalled = this.getServer().getPluginManager().getPlugin("Vault") != null;
-            boolean pointsInstalled = this.getServer().getPluginManager().getPlugin("PlayerPoints") != null;
-            boolean ecoReady = vaultInstalled && this.setupEconomy();
-            p.sendMessage(cm.getMessage(ecoReady ? "messages.setup.eco_vault" : "messages.setup.eco_vault_disabled", ecoReady ? "&a&l[ Vault Economy ]" : "&7&l[ Vault Economy ]") + " " +
-                    cm.getMessage("messages.setup.command_hint", "&7/casino setup %type% %value%", "type", "eco", "value", "vault"));
-            p.sendMessage((pointsInstalled ? "&a&l[ PlayerPoints ]" : "&7&l[ PlayerPoints ]") + " " +
-                    cm.getMessage("messages.setup.command_hint", "&7/casino setup %type% %value%", "type", "eco", "value", "playerpoints"));
-            p.sendMessage(cm.getMessage("messages.setup.eco_item", "&6&l[ Item Resource ]") + " " +
-                    cm.getMessage("messages.setup.command_hint", "&7/casino setup %type% %value%", "type", "eco", "value", "item"));
-            p.sendMessage("&b&l[ AUTO ]" + " " +
-                    cm.getMessage("messages.setup.command_hint", "&7/casino setup %type% %value%", "type", "eco", "value", "auto"));
-        }
-        p.sendMessage(cm.getMessage("messages.setup.separator", "&6============================================="));
+        p.sendMessage(cm.getMessage(p, "messages.setup.step_economy",
+                "&bChoose the server currency system:"));
+        p.sendMessage(cm.getMessage(p, "messages.setup.lang_auto_info",
+                "&7Language is selected automatically from the player's client."));
+        p.sendMessage("");
+
+        boolean vaultReady = setupEconomy();
+        boolean pointsReady = isPlayerPointsAvailable();
+        p.sendMessage(cm.getMessage(p, vaultReady ? "messages.setup.eco_vault" : "messages.setup.eco_vault_disabled",
+                vaultReady ? "&a&l[ Vault Economy ]" : "&7&l[ Vault Economy ]") + " " +
+                cm.getMessage(p, "messages.setup.command_hint", "&7/casino setup %type% %value%",
+                        "type", "eco", "value", "vault"));
+        p.sendMessage(cm.getMessage(p, pointsReady ? "messages.setup.eco_playerpoints" : "messages.setup.eco_playerpoints_disabled",
+                pointsReady ? "&a&l[ PlayerPoints ]" : "&7&l[ PlayerPoints ]") + " " +
+                cm.getMessage(p, "messages.setup.command_hint", "&7/casino setup %type% %value%",
+                        "type", "eco", "value", "playerpoints"));
+        p.sendMessage(cm.getMessage(p, "messages.setup.eco_item", "&6&l[ Item Resource ]") + " " +
+                cm.getMessage(p, "messages.setup.command_hint", "&7/casino setup %type% %value%",
+                        "type", "eco", "value", "item"));
+        p.sendMessage(cm.getMessage(p, "messages.setup.eco_internal", "&d&l[ Internal Economy ]") + " " +
+                cm.getMessage(p, "messages.setup.command_hint", "&7/casino setup %type% %value%",
+                        "type", "eco", "value", "internal"));
+        p.sendMessage(cm.getMessage(p, "messages.setup.eco_auto", "&b&l[ AUTO ]") + " " +
+                cm.getMessage(p, "messages.setup.command_hint", "&7/casino setup %type% %value%",
+                        "type", "eco", "value", "auto"));
+        p.sendMessage(cm.getMessage(p, "messages.setup.separator", "&6============================================="));
     }
 
     private void sendClickableMessage(Player player, String text, String hoverText, String command) {
@@ -521,90 +539,66 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
-        if (args.length > 0 && args[0].equalsIgnoreCase("setup") && sender.hasPermission("casino.admin")) {
-            if (isConfigured) {
-                sender.sendMessage(configManager.getMessage("messages.setup.already_configured", "&cPlugin is already configured!"));
+        if (args.length > 0 && args[0].equalsIgnoreCase("setup")) {
+            if (!sender.hasPermission("casino.admin")) {
+                sender.sendMessage(configManager.getMessage(sender, "messages.no_permission",
+                        "&cYou do not have permission to execute this command!"));
                 return true;
             }
-            if (args.length > 2 && args[1].equalsIgnoreCase("lang")) {
-                String selectedLang = args[2].toLowerCase();
-                if (java.util.Arrays.asList("en","ru","de","fr","tr","pl","pt_br").contains(selectedLang)) {
-                    configManager.getConfig().set("lang", selectedLang);
-                    configManager.saveConfig();
-                    configManager.reload();
-                    loadConfigValues();
-                    setupStep = 1;
-                    sendSetupWizardToAdmins();
-                }
-                return true;
-            }
-            if (args.length > 2 && args[1].equalsIgnoreCase("eco")) {
-                String selectedEco = args[2].toUpperCase();
-                if (selectedEco.equals("PLAYER_POINTS") || selectedEco.equals("POINTS")) {
-                    selectedEco = "PLAYERPOINTS";
-                }
-                if (selectedEco.equals("VAULT") || selectedEco.equals("ITEM")
-                        || selectedEco.equals("PLAYERPOINTS") || selectedEco.equals("AUTO")
-                        || selectedEco.equals("INTERNAL")) {
-                    configManager.getConfig().set("settings.economy-mode", selectedEco);
-                    configManager.getConfig().set("settings.is-configured", true);
-                    configManager.saveConfig();
-                    configManager.reload();
-                    loadConfigValues();
-                    isConfigured = true;
-
-                    ConfigManager cm = configManager;
-                    for (Player p : Bukkit.getOnlinePlayers()) {
-                        if (p.hasPermission("casino.admin")) {
-                            p.sendMessage(cm.getMessage("messages.setup.separator", "&6============================================="));
-                            p.sendMessage(cm.getMessage("messages.setup.completed_title", "&a [CasinoRoulette Setup Completed!]"));
-                            p.sendMessage(cm.getMessage("messages.setup.completed_by", "&f Setup successfully completed by %player%!", "player", sender.getName()));
-                            p.sendMessage(cm.getMessage("messages.setup.lang_applied", "&e Language applied: %lang%", "lang", configManager.getConfig().getString("lang").toUpperCase()));
-                            p.sendMessage(cm.getMessage("messages.setup.eco_applied", "&e Currency mode: %eco%", "eco", selectedEco));
-                            p.sendMessage(cm.getMessage("messages.setup.change_hint", "&7 You can change any settings anytime inside config.yml."));
-                            p.sendMessage(cm.getMessage("messages.setup.separator", "&6============================================="));
-                        }
+            if (args.length > 1 && args[1].equalsIgnoreCase("eco")) {
+                if (args.length < 3) {
+                    if (sender instanceof Player) {
+                        sendSetupMessage((Player) sender);
+                    } else {
+                        sender.sendMessage("Usage: /casino setup eco <vault|playerpoints|item|internal|auto>");
                     }
+                    return true;
                 }
+                applyEconomySetup(sender, args[2]);
                 return true;
             }
+            if (sender instanceof Player) {
+                sendSetupMessage((Player) sender);
+            } else {
+                sender.sendMessage(configManager.getMessage(sender, "messages.setup.not_configured",
+                        "&cPlugin is not configured yet."));
+            }
+            return true;
         }
 
         if (!isConfigured) {
             if (sender.hasPermission("casino.admin")) {
                 if (!(sender instanceof Player)) {
-                    sender.sendMessage(configManager.getMessage("messages.setup.not_configured", "&cPlugin is not configured yet."));
+                    sender.sendMessage(configManager.getMessage(sender, "messages.setup.not_configured", "&cPlugin is not configured yet."));
                     return true;
                 }
-                if (checkAndAutoConfigure((Player) sender)) {
-                    openMainMenu((Player) sender);
-                } else {
-                    sendSetupMessage((Player) sender);
-                }
+                sendSetupMessage((Player) sender);
             } else {
-                sender.sendMessage(configManager.getMessage("messages.setup.not_configured", "&cThe plugin is not configured yet. Please contact an administrator."));
+                sender.sendMessage(configManager.getMessage(sender, "messages.setup.not_configured", "&cThe plugin is not configured yet. Please contact an administrator."));
             }
             return true;
         }
 
-        if (cmd.getName().equalsIgnoreCase("dailywheel")) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage("messages.players_only", "&cPlayers only!")); return true; } if (!dailyWheelEnabled) { sender.sendMessage(configManager.getMessage("messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage("messages.game_disabled", "&cThis game is currently disabled!")); return true; } withPlayer((Player) sender, p -> games.daily().open(p)); return true; }
+        if (cmd.getName().equalsIgnoreCase("dailywheel")) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage(sender, "messages.players_only", "&cPlayers only!")); return true; } if (!dailyWheelEnabled) { sender.sendMessage(configManager.getMessage(sender, "messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage(sender, "messages.game_disabled", "&cThis game is currently disabled!")); return true; } withPlayer((Player) sender, p -> games.daily().open(p)); return true; }
 
-        if (args.length > 0 && (args[0].equalsIgnoreCase("top") || args[0].equalsIgnoreCase("leaderboard"))) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage("messages.players_only", "&cPlayers only!")); return true; } if (!leaderboardsEnabled) { sender.sendMessage(configManager.getMessage("messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage("messages.game_disabled", "&cThis game is currently disabled!")); return true; } final String category = args.length>1?args[1].toLowerCase():"money"; withPlayer((Player) sender, p -> games.leaderboards().open(p, category)); return true; }
-        if (args.length > 0 && args[0].equalsIgnoreCase("wheel")) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage("messages.players_only", "&cPlayers only!")); return true; } if (!wheelEnabled) { sender.sendMessage(configManager.getMessage("messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage("messages.game_disabled", "&cThis game is currently disabled!")); return true; } withPlayer((Player) sender, p -> games.wheel().open(p)); return true; }
-        if (args.length > 0 && args[0].equalsIgnoreCase("daily")) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage("messages.players_only", "&cPlayers only!")); return true; } if (!dailyWheelEnabled) { sender.sendMessage(configManager.getMessage("messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage("messages.game_disabled", "&cThis game is currently disabled!")); return true; } withPlayer((Player) sender, p -> games.daily().open(p)); return true; }
-        if (args.length > 0 && args[0].equalsIgnoreCase("stats") && args.length > 1) { sender.sendMessage(configManager.getMessage("messages.prefix", "&7[&6Casino&7] ")+ db.formatStats(args[1])); return true; }
+        if (args.length > 0 && (args[0].equalsIgnoreCase("top") || args[0].equalsIgnoreCase("leaderboard"))) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage(sender, "messages.players_only", "&cPlayers only!")); return true; } if (!leaderboardsEnabled) { sender.sendMessage(configManager.getMessage(sender, "messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage(sender, "messages.game_disabled", "&cThis game is currently disabled!")); return true; } final String category = args.length>1?args[1].toLowerCase():"money"; withPlayer((Player) sender, p -> games.leaderboards().open(p, category)); return true; }
+        if (args.length > 0 && args[0].equalsIgnoreCase("wheel")) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage(sender, "messages.players_only", "&cPlayers only!")); return true; } if (!wheelEnabled) { sender.sendMessage(configManager.getMessage(sender, "messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage(sender, "messages.game_disabled", "&cThis game is currently disabled!")); return true; } withPlayer((Player) sender, p -> games.wheel().open(p)); return true; }
+        if (args.length > 0 && args[0].equalsIgnoreCase("daily")) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage(sender, "messages.players_only", "&cPlayers only!")); return true; } if (!dailyWheelEnabled) { sender.sendMessage(configManager.getMessage(sender, "messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage(sender, "messages.game_disabled", "&cThis game is currently disabled!")); return true; } withPlayer((Player) sender, p -> games.daily().open(p)); return true; }
+        if (args.length > 0 && args[0].equalsIgnoreCase("mines")) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage(sender, "messages.players_only", "&cPlayers only!")); return true; } if (!configManager.getConfig().getBoolean("mines.enabled", true)) { sender.sendMessage(configManager.getMessage(sender, "messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage(sender, "messages.game_disabled", "&cThis game is currently disabled!")); return true; } withPlayer((Player) sender, p -> games.mines().open(p)); return true; }
+        if (args.length > 0 && args[0].equalsIgnoreCase("dice")) { if (!(sender instanceof Player)) { sender.sendMessage(configManager.getMessage(sender, "messages.players_only", "&cPlayers only!")); return true; } if (!configManager.getConfig().getBoolean("dice.enabled", true)) { sender.sendMessage(configManager.getMessage(sender, "messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage(sender, "messages.game_disabled", "&cThis game is currently disabled!")); return true; } withPlayer((Player) sender, p -> games.dice().open(p)); return true; }
+        if (args.length > 0 && args[0].equalsIgnoreCase("stats") && args.length > 1) { sender.sendMessage(configManager.getMessage(sender, "messages.prefix", "&7[&6Casino&7] ")+ db.formatStats(args[1])); return true; }
 
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!sender.hasPermission("casino.reload")) {
-                sender.sendMessage(configManager.getMessage("messages.no_permission", "&cYou do not have permission to execute this command!"));
+                sender.sendMessage(configManager.getMessage(sender, "messages.no_permission", "&cYou do not have permission to execute this command!"));
                 return true;
             }
             loadConfigValues();
-            sender.sendMessage(configManager.getMessage("messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage("messages.reload_success", "&aReloaded!"));
+            sender.sendMessage(configManager.getMessage(sender, "messages.prefix", "&7[&6Casino&7] ") + configManager.getMessage(sender, "messages.reload_success", "&aReloaded!"));
             return true;
         }
         if (!(sender instanceof Player)) {
-            sender.sendMessage(configManager.getMessage("messages.players_only", "&cPlayers only!"));
+            sender.sendMessage(configManager.getMessage(sender, "messages.players_only", "&cPlayers only!"));
             return true;
         }
 
@@ -621,7 +615,7 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
                             java.util.function.Consumer<ru.stepanyaa.casinoRoulette.platform.CasinoPlayer> action) {
         ru.stepanyaa.casinoRoulette.platform.CasinoPlayer wrapped = wrap(player);
         if (wrapped != null && games != null) {
-            action.accept(wrapped);
+            games.context().withLocale(wrapped, () -> action.accept(wrapped));
         }
     }
 
@@ -644,7 +638,7 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
     @Override
     public java.util.List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         if (!cmd.getName().equalsIgnoreCase("casino")) return java.util.Collections.emptyList();
-        java.util.List<String> base = java.util.Arrays.asList("reload","top","leaderboard","stats","wheel","daily","setup");
+        java.util.List<String> base = java.util.Arrays.asList("reload","top","leaderboard","stats","wheel","daily","mines","dice","setup");
         if (args.length == 1) {
             java.util.List<String> out = new java.util.ArrayList<>();
             for (String b : base) if (b.startsWith(args[0].toLowerCase())) out.add(b);
@@ -653,8 +647,11 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
         if (args.length == 2 && (args[0].equalsIgnoreCase("top") || args[0].equalsIgnoreCase("leaderboard"))) {
             return java.util.Arrays.asList("money","wins","bets","games","biggest_win","biggest_loss","daily","wheel","chips_bought");
         }
-        if (args.length == 3 && args[0].equalsIgnoreCase("setup") && args[1].equalsIgnoreCase("lang")) {
-            return java.util.Arrays.asList("en","ru","de","fr","tr","pl","pt_br");
+        if (args.length == 2 && args[0].equalsIgnoreCase("setup")) {
+            return java.util.Collections.singletonList("eco");
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("setup") && args[1].equalsIgnoreCase("eco")) {
+            return java.util.Arrays.asList("vault", "playerpoints", "item", "auto", "internal");
         }
         return java.util.Collections.emptyList();
     }
@@ -695,8 +692,8 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
         if (input.equalsIgnoreCase("cancel") || input.equalsIgnoreCase("отмена")) {
             e.setCancelled(true);
             awaitingInput.remove(uuid);
-            p.sendMessage(configManager.getMessage("messages.prefix", "&7[&6Casino&7] ") +
-                         configManager.getMessage("messages.exchange.cancelled", "&cOperation cancelled."));
+            p.sendMessage(configManager.getMessage(p, "messages.prefix", "&7[&6Casino&7] ") +
+                         configManager.getMessage(p, "messages.exchange.cancelled", "&cOperation cancelled."));
             return;
         }
 
@@ -706,11 +703,11 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
             try {
                 int amount = Integer.parseInt(input);
                 if (amount < minExchange) {
-                    p.sendMessage(configManager.getMessage("messages.min_exchange", "&cMin: %min%", "min", minExchange));
+                    p.sendMessage(configManager.getMessage(p, "messages.min_exchange", "&cMin: %min%", "min", minExchange));
                     return;
                 }
                 double commission = commissionPercent / 100.0;
-                String prefix = configManager.getMessage("messages.prefix", "&7[&6Casino&7] ");
+                String prefix = configManager.getMessage(p, "messages.prefix", "&7[&6Casino&7] ");
                 int currentChips = playerChips.getOrDefault(uuid, 0);
                 String currency = getCurrencyName();
 
@@ -720,11 +717,11 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
                     if (withdrawBalance(p, amount)) {
                         playerChips.put(uuid, currentChips + chipsGain);
                         db.incrementStat(uuid, "chips_bought", chipsGain, false);
-                        p.sendMessage(prefix + configManager.getMessage("messages.exchange.buy_success", "&aPurchased %chips% chips for %coins% %currency%.", "chips", chipsGain, "coins", amount, "currency", currency));
+                        p.sendMessage(prefix + configManager.getMessage(p, "messages.exchange.buy_success", "&aPurchased %chips% chips for %coins% %currency%.", "chips", chipsGain, "coins", amount, "currency", currency));
                         p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1f);
                     } else {
-                        p.sendMessage(prefix + configManager.getMessage("messages.insufficient_funds", "&cNo funds!") +
-                                     " " + configManager.getMessage("messages.current_balance", "&7(You have: %balance%)", "balance", formatBalance(p)));
+                        p.sendMessage(prefix + configManager.getMessage(p, "messages.insufficient_funds", "&cNo funds!") +
+                                     " " + configManager.getMessage(p, "messages.current_balance", "&7(You have: %balance%)", "balance", formatBalance(p)));
                     }
                 } else {
                     int monetGain = (int) (amount * (1 - commission));
@@ -733,22 +730,22 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
                         if (!depositBalance(p, monetGain)) {
 
                             playerChips.put(uuid, currentChips);
-                            p.sendMessage(prefix + configManager.getMessage("messages.economy_unavailable",
+                            p.sendMessage(prefix + configManager.getMessage(p, "messages.economy_unavailable",
                                     "&cEconomy is unavailable, your chips were returned."));
                             awaitingInput.remove(uuid);
                             return;
                         }
-                        p.sendMessage(prefix + configManager.getMessage("messages.exchange.sell_success", "&aSold %chips% chips for %coins% %currency%.", "chips", amount, "coins", monetGain, "currency", currency));
+                        p.sendMessage(prefix + configManager.getMessage(p, "messages.exchange.sell_success", "&aSold %chips% chips for %coins% %currency%.", "chips", amount, "coins", monetGain, "currency", currency));
                         p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1f);
                     } else {
-                        p.sendMessage(prefix + configManager.getMessage("messages.no_chips", "&cNo chips!") + " " +
-                                     configManager.getMessage("messages.current_chips", "&7(You have: %chips% chips)", "chips", formatNumber(currentChips)));
+                        p.sendMessage(prefix + configManager.getMessage(p, "messages.no_chips", "&cNo chips!") + " " +
+                                     configManager.getMessage(p, "messages.current_chips", "&7(You have: %chips% chips)", "chips", formatNumber(currentChips)));
                     }
                 }
                 awaitingInput.remove(uuid);
             } catch (NumberFormatException ex) {
-                p.sendMessage(configManager.getMessage("messages.invalid_number", "&cInvalid number!") +
-                             " " + configManager.getMessage("messages.cancel_hint", "&7(Type 'cancel' to abort)"));
+                p.sendMessage(configManager.getMessage(p, "messages.invalid_number", "&cInvalid number!") +
+                             " " + configManager.getMessage(p, "messages.cancel_hint", "&7(Type 'cancel' to abort)"));
             }
         });
     }
@@ -867,12 +864,10 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
 
     private void processResults(int winningNumber) {
         history.addFirst(winningNumber);
-        if (history.size() > 10) history.removeLast();
+        if (history.size() > 20) history.removeLast();
 
         boolean isRed = isNumRed(winningNumber);
         ChatColor color = winningNumber == 0 ? ChatColor.GREEN : (isRed ? ChatColor.RED : ChatColor.BLACK);
-        String colorName = winningNumber == 0 ? configManager.getMessage("words.color.zero", "Zero") : (isRed ? configManager.getMessage("words.color.red", "Red") : configManager.getMessage("words.color.black", "Black"));
-        String prefix = configManager.getMessage("messages.prefix", "&7[&6Casino&7] ");
 
         Set<UUID> betters = new HashSet<>(activeBets.keySet());
 
@@ -902,13 +897,15 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
                 playerChips.put(uuid, playerChips.getOrDefault(uuid, 0) + win);
                 logGameResult(uuid, totalBet, win, true);
                 if (p != null) {
-                    p.sendMessage(prefix + configManager.getMessage("messages.roulette.win", "&aResult: %color%%number% -> Won: %payout% chips!", "color", color.toString(), "number", winningNumber, "payout", formatNumber(win)));
+                    String prefix = configManager.getMessage(p, "messages.prefix", "&7[&6Casino&7] ");
+                    p.sendMessage(prefix + configManager.getMessage(p, "messages.roulette.win", "&aResult: %color%%number% -> Won: %payout% chips!", "color", color.toString(), "number", winningNumber, "payout", formatNumber(win)));
                     p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
                 }
             } else {
                 logGameResult(uuid, totalBet, 0, false);
                 if (p != null) {
-                    p.sendMessage(prefix + configManager.getMessage("messages.roulette.loss", "&cResult: %color%%number% -> Lost: %bet% chips.", "color", color.toString(), "number", winningNumber, "bet", formatNumber(totalBet)));
+                    String prefix = configManager.getMessage(p, "messages.prefix", "&7[&6Casino&7] ");
+                    p.sendMessage(prefix + configManager.getMessage(p, "messages.roulette.loss", "&cResult: %color%%number% -> Lost: %bet% chips.", "color", color.toString(), "number", winningNumber, "bet", formatNumber(totalBet)));
                     p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
                 }
             }
@@ -922,7 +919,12 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
             if (!betters.contains(uuid)) {
                 Player p = Bukkit.getPlayer(uuid);
                 if (p != null) {
-                    p.sendMessage(prefix + configManager.getMessage("messages.roulette.spectate", "&7Result: %color%%number% (%colorname%)", "color", color.toString(), "number", winningNumber, "colorname", colorName));
+                    String colorName = winningNumber == 0
+                            ? configManager.getMessage(p, "words.color.zero", "Zero")
+                            : (isRed ? configManager.getMessage(p, "words.color.red", "Red")
+                            : configManager.getMessage(p, "words.color.black", "Black"));
+                    String prefix = configManager.getMessage(p, "messages.prefix", "&7[&6Casino&7] ");
+                    p.sendMessage(prefix + configManager.getMessage(p, "messages.roulette.spectate", "&7Result: %color%%number% (%colorname%)", "color", color.toString(), "number", winningNumber, "colorname", colorName));
                     if (games != null) {
                         games.gui().updateTable(uuid);
                     }
@@ -1125,13 +1127,17 @@ public class CasinoRoulette extends JavaPlugin implements Listener, CommandExecu
     public int getSetupStep() { return setupStep; }
     public boolean setupEconomy() {
         try {
-            if (getServer().getPluginManager().getPlugin("PlayerPoints") != null
-                    && getServer().getPluginManager().isPluginEnabled("PlayerPoints")) {
-                return true;
+            if (getServer().getPluginManager().getPlugin("Vault") == null
+                    || !getServer().getPluginManager().isPluginEnabled("Vault")) {
+                economy = null;
+                return false;
             }
-            if (getServer().getPluginManager().getPlugin("Vault") == null) return false;
-            RegisteredServiceProvider<?> rsp = getServer().getServicesManager().getRegistration(Class.forName("net.milkbowl.vault.economy.Economy"));
-            if (rsp == null) return false;
+            RegisteredServiceProvider<?> rsp = getServer().getServicesManager()
+                    .getRegistration(Class.forName("net.milkbowl.vault.economy.Economy"));
+            if (rsp == null) {
+                economy = null;
+                return false;
+            }
             economy = rsp.getProvider();
             return economy != null;
         } catch (Exception e) {

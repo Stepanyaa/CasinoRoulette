@@ -56,66 +56,37 @@ public final class EconomyManager implements EconomyProvider {
             mode = "AUTO";
         }
 
-        if ("INTERNAL".equals(mode)) {
+        if (mode.equals("INTERNAL")) {
             return internal;
         }
 
-        boolean folia = platform == PlatformType.FOLIA;
-        boolean wantPoints = mode.equals("AUTO")
-                || mode.equals("PLAYERPOINTS")
-                || mode.equals("PLAYER_POINTS")
-                || mode.equals("POINTS")
-                || (folia && (mode.equals("VAULT") || mode.equals("AUTO")));
-        boolean wantVault = mode.equals("AUTO") || mode.equals("VAULT");
-        boolean vaultFirst = wantVault && !folia;
+        boolean bukkit = platform.isBukkitFamily();
+        boolean wantVault = mode.equals("VAULT") || mode.equals("AUTO");
+        boolean wantPoints = mode.equals("PLAYERPOINTS") || mode.equals("PLAYER_POINTS")
+                || mode.equals("POINTS") || mode.equals("AUTO");
 
-        if (platform.isBukkitFamily() && wantPoints && !vaultFirst) {
-            EconomyProvider points = PlayerPointsEconomyProvider.tryCreate(logger);
-            if (points != null) {
-                if (mode.equals("VAULT")) {
-                    logger.info("Folia detected with economy-mode VAULT: using PlayerPoints instead "
-                            + "(Vault is unreliable on Folia). Set economy-mode to PLAYERPOINTS "
-                            + "to silence this message.");
-                }
-                return points;
-            }
-            if (mode.equals("PLAYERPOINTS") || mode.equals("PLAYER_POINTS") || mode.equals("POINTS")) {
-                logger.warning("economy-mode is PLAYERPOINTS but PlayerPoints is unavailable. "
-                        + "Falling back to the internal economy.");
-                return internal;
-            }
-        }
-
-        if (platform.isBukkitFamily() && wantVault) {
+        if (bukkit && wantVault) {
             EconomyProvider vault = VaultEconomyProvider.tryCreate(logger);
             if (vault != null) {
                 return vault;
             }
-            if (mode.equals("VAULT") && !folia) {
-                logger.warning("economy-mode is VAULT but Vault is unavailable; "
-                        + "trying PlayerPoints, then the internal economy.");
+            if (mode.equals("VAULT")) {
+                logger.warning("economy-mode is VAULT, but no Vault economy provider is registered. "
+                        + "Check that Vault and an economy plugin are enabled.");
+                return internal;
             }
         }
 
-        if (platform.isBukkitFamily() && wantPoints && vaultFirst) {
+        if (bukkit && wantPoints) {
             EconomyProvider points = PlayerPointsEconomyProvider.tryCreate(logger);
             if (points != null) {
                 return points;
             }
-            if (mode.equals("PLAYERPOINTS") || mode.equals("PLAYER_POINTS") || mode.equals("POINTS")) {
-                logger.warning("economy-mode is PLAYERPOINTS but PlayerPoints is unavailable. "
+            if (!mode.equals("AUTO")) {
+                logger.warning("economy-mode is PLAYERPOINTS, but PlayerPoints is unavailable. "
                         + "Falling back to the internal economy.");
+                return internal;
             }
-        }
-
-        if (platform.isBukkitFamily() && mode.equals("VAULT")) {
-            EconomyProvider points = PlayerPointsEconomyProvider.tryCreate(logger);
-            if (points != null) {
-                logger.info("economy-mode is VAULT but Vault is unavailable; using PlayerPoints.");
-                return points;
-            }
-            logger.warning("economy-mode is VAULT but neither Vault nor PlayerPoints is available; "
-                    + "casino exchange falls back to the internal economy.");
         }
 
         if (platform.isSpongeFamily() && (mode.equals("AUTO") || mode.equals("SPONGE"))) {

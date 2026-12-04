@@ -15,6 +15,8 @@ public final class GameHub {
     private final DailyWheel daily;
     private final SlotMachine slots;
     private final CrashGame crash;
+    private final MinesGame mines;
+    private final DiceGame dice;
     private final LeaderboardManager leaderboards;
 
     private volatile boolean started;
@@ -26,12 +28,16 @@ public final class GameHub {
         this.daily = new DailyWheel(ctx);
         this.slots = new SlotMachine(ctx);
         this.crash = new CrashGame(ctx);
+        this.mines = new MinesGame(ctx);
+        this.dice = new DiceGame(ctx);
         this.leaderboards = new LeaderboardManager(ctx);
 
         gui.action("wheel", player -> openIfEnabled(player, "features.fortune-wheel", wheel::open));
         gui.action("daily", player -> openIfEnabled(player, "features.free-wheel", daily::open));
         gui.action("slots", player -> openIfEnabled(player, "slots.enabled", slots::open));
         gui.action("crash", player -> openIfEnabled(player, "crash.enabled", crash::open));
+        gui.action("mines", player -> openIfEnabled(player, "mines.enabled", mines::open));
+        gui.action("dice", player -> openIfEnabled(player, "dice.enabled", dice::open));
         gui.action("leaderboards",
                 player -> openIfEnabled(player, "features.leaderboards", leaderboards::openCategories));
 
@@ -41,6 +47,8 @@ public final class GameHub {
         daily.onBack(gui::openMainMenu);
         slots.onBack(gui::openMainMenu);
         crash.onBack(gui::openMainMenu);
+        mines.onBack(gui::openMainMenu);
+        dice.onBack(gui::openMainMenu);
         leaderboards.onBack(gui::openMainMenu);
     }
 
@@ -53,7 +61,7 @@ public final class GameHub {
             opener.open(player);
             return;
         }
-        player.sendMessage(ctx.messages().prefix()
+        player.sendMessage(ctx.prefix()
                 + ctx.msg("messages.game_disabled", "&cThis game is disabled."));
     }
 
@@ -77,23 +85,31 @@ public final class GameHub {
             return;
         }
 
-        event.setCancelled(true);
+        ctx.withLocale(event.player(), () -> {
+            event.setCancelled(true);
 
-        gui.handleClick(event);
-        wheel.handleClick(event);
-        daily.handleClick(event);
-        slots.handleClick(event);
-        crash.handleClick(event);
-        leaderboards.handleClick(event);
+            gui.handleClick(event);
+            wheel.handleClick(event);
+            daily.handleClick(event);
+            slots.handleClick(event);
+            crash.handleClick(event);
+            mines.handleClick(event);
+            dice.handleClick(event);
+            leaderboards.handleClick(event);
+        });
     }
 
     private void onClose(CasinoEvents.InventoryClose event) {
-        gui.handleClose(event);
-        wheel.handleClose(event);
-        daily.handleClose(event);
-        slots.handleClose(event);
-        crash.handleClose(event);
-        leaderboards.handleClose(event);
+        ctx.withLocale(event.player(), () -> {
+            gui.handleClose(event);
+            wheel.handleClose(event);
+            daily.handleClose(event);
+            slots.handleClose(event);
+            crash.handleClose(event);
+            mines.handleClose(event);
+            dice.handleClose(event);
+            leaderboards.handleClose(event);
+        });
     }
 
     public void forget(UUID uuid) {
@@ -102,6 +118,8 @@ public final class GameHub {
         daily.forget(uuid);
         slots.handlePlayerDisconnect(uuid);
         crash.handlePlayerDisconnect(uuid);
+        mines.forget(uuid);
+        dice.forget(uuid);
         leaderboards.forget(uuid);
     }
 
@@ -109,6 +127,11 @@ public final class GameHub {
         ctx.reload();
         slots.loadConfigValues();
         leaderboards.refresh();
+    }
+
+    public void shutdown() {
+        crash.shutdown();
+        mines.shutdown();
     }
 
     public GameContext context() {
@@ -133,6 +156,14 @@ public final class GameHub {
 
     public CrashGame crash() {
         return crash;
+    }
+
+    public MinesGame mines() {
+        return mines;
+    }
+
+    public DiceGame dice() {
+        return dice;
     }
 
     public LeaderboardManager leaderboards() {
